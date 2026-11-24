@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import {
-  ExternalLink,
-  CheckCircle2,
-  Scale,
   Sparkles,
-  ShoppingBag,
+  Scale,
   Award,
+  CheckCircle2,
   Plus,
   Check,
+  ExternalLink,
+  ShoppingBag,
 } from "lucide-react";
 import type { Product } from "../lib/types";
 import { resolveProductAffiliate } from "../lib/affiliate";
@@ -18,8 +18,8 @@ import { useCartStore } from "../store/useCartStore";
 
 interface ProductCardProps {
   product: Product;
-  isCompared?: boolean;
   onToggleCompare?: (product: Product) => void;
+  isCompared?: boolean;
   onAskAi?: (product: Product) => void;
   onQuickView?: (product: Product) => void;
 }
@@ -35,14 +35,38 @@ function getProductPrice(p: Product): number {
 
 export function ProductCard({
   product,
-  isCompared = false,
   onToggleCompare,
+  isCompared = false,
   onAskAi,
   onQuickView,
 }: ProductCardProps) {
   const [imgError, setImgError] = useState(false);
   const [added, setAdded] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
   const addItem = useCartStore((state) => state.addItem);
+
+  // 0.3s Hover Delay: Hover state triggers only when pointer stays for >= 300ms
+  const handleMouseEnter = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => {
+      setIsHovered(true);
+    }, 300); // 0.3 sec delay
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    setIsHovered(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    };
+  }, []);
 
   const price = getProductPrice(product);
   const affiliateInfo = resolveProductAffiliate(product);
@@ -60,12 +84,24 @@ export function ProductCard({
   return (
     <article
       onClick={() => onQuickView?.(product)}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#ECE5D6] bg-[#FFFFFF] p-5 shadow-[0_1px_3px_rgba(38,35,30,0.03)] transition-all duration-500 ease-out hover:scale-[1.03] hover:-translate-y-2 hover:rounded-[36px] hover:bg-[#FAF6EE] hover:border-[#A68A56] hover:shadow-[0_24px_48px_-12px_rgba(38,35,30,0.12),0_0_0_1.5px_rgba(166,138,86,0.35)] cursor-pointer"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className={`group relative flex flex-col justify-between overflow-hidden border p-5 shadow-[0_1px_3px_rgba(38,35,30,0.03)] transition-all duration-500 ease-out cursor-pointer ${
+        isHovered
+          ? "scale-[1.03] -translate-y-2 rounded-[36px] bg-[#FAF6EE] border-[#A68A56] shadow-[0_24px_48px_-12px_rgba(38,35,30,0.12),0_0_0_1.5px_rgba(166,138,86,0.35)]"
+          : "rounded-2xl border-[#ECE5D6] bg-[#FFFFFF]"
+      }`}
     >
       <div>
         {/* Top Header: Short minimalist header */}
         <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF5E9] group-hover:bg-[#FFFFFF] px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#ECE5D6] group-hover:border-[#A68A56]/60 transition-colors duration-300">
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.16em] uppercase border transition-colors duration-300 ${
+              isHovered
+                ? "bg-[#FFFFFF] text-[#8A6D3B] border-[#A68A56]/60"
+                : "bg-[#FAF5E9] text-[#8A6D3B] border-[#ECE5D6]"
+            }`}
+          >
             <Award className="h-2.5 w-2.5 text-[#A68A56]" />
             <span>{rankLabel}</span>
           </span>
@@ -82,7 +118,9 @@ export function ProductCard({
                 className={`p-1.5 rounded-full transition-all duration-300 ${
                   isCompared
                     ? "bg-[#26231E] text-white shadow-xs"
-                    : "bg-[#FAF5E9] group-hover:bg-[#FFFFFF] text-[#5E5849] hover:bg-[#ECE5D6] border border-[#ECE5D6]"
+                    : isHovered
+                    ? "bg-[#FFFFFF] text-[#5E5849] hover:bg-[#ECE5D6] border border-[#ECE5D6]"
+                    : "bg-[#FAF5E9] text-[#5E5849] hover:bg-[#ECE5D6] border border-[#ECE5D6]"
                 }`}
               >
                 <Scale className="h-3 w-3 text-[#A68A56]" />
@@ -93,7 +131,9 @@ export function ProductCard({
 
         {/* Product Image Stage: 4:5 compact ratio, rounds and zooms on hover */}
         <div
-          className="relative h-44 w-full rounded-xl group-hover:rounded-[24px] bg-gradient-to-b from-[#FAF8F5] to-[#F5F0E6] p-3 flex items-center justify-center border border-[#ECE5D6]/70 overflow-hidden transition-all duration-500 ease-out"
+          className={`relative h-44 w-full bg-gradient-to-b from-[#FAF8F5] to-[#F5F0E6] p-3 flex items-center justify-center border border-[#ECE5D6]/70 overflow-hidden transition-all duration-500 ease-out ${
+            isHovered ? "rounded-[24px]" : "rounded-xl"
+          }`}
           style={{ position: "relative" }}
         >
           {product.image?.src && !imgError ? (
@@ -102,7 +142,9 @@ export function ProductCard({
               alt={product.image.alt || product.name}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-              className="object-contain p-3 transition-transform duration-700 ease-out group-hover:scale-105"
+              className={`object-contain p-3 transition-transform duration-700 ease-out ${
+                isHovered ? "scale-105" : "scale-100"
+              }`}
               onError={() => setImgError(true)}
             />
           ) : (
@@ -124,7 +166,11 @@ export function ProductCard({
 
         {/* Short Default Info: Title + Regular-weight Price */}
         <div className="mt-3.5">
-          <h3 className="line-clamp-2 text-base font-normal font-serif-heading leading-tight text-[#26231E] group-hover:text-[#8A6D3B] transition-colors duration-300">
+          <h3
+            className={`line-clamp-2 text-base font-normal font-serif-heading leading-tight transition-colors duration-300 ${
+              isHovered ? "text-[#8A6D3B]" : "text-[#26231E]"
+            }`}
+          >
             {product.name}
           </h3>
 
@@ -138,8 +184,12 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* HOVER EXPANDABLE EXTRA INFO: Gets long smoothly on hover */}
-        <div className="max-h-0 opacity-0 overflow-hidden group-hover:max-h-[320px] group-hover:opacity-100 transition-all duration-500 ease-out">
+        {/* HOVER EXPANDABLE EXTRA INFO: Starts lengthening smoothly after 0.3s delay */}
+        <div
+          className={`overflow-hidden transition-all duration-500 ease-out ${
+            isHovered ? "max-h-[320px] opacity-100 mt-1" : "max-h-0 opacity-0"
+          }`}
+        >
           {/* Summary verdict */}
           <p className="mt-3 text-[11px] leading-[1.6] text-[#5E5849] line-clamp-2 font-light border-t border-[#ECE5D6]/70 pt-2.5">
             {product.summary || product.description?.[0] || "Laboratory tested for performance and reliability."}

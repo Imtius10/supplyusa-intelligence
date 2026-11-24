@@ -57,10 +57,34 @@ export function CategoryFilter({
   const [isDragging, setIsDragging] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isDownRef = useRef(false);
   const startXRef = useRef(0);
   const scrollLeftStartRef = useRef(0);
   const draggedDistanceRef = useRef(0);
+
+  // 0.3s Hover Delay: Hover pause triggers only when pointer stays for >= 300ms
+  const handleHoverEnter = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => {
+      setIsPaused(true);
+    }, 300); // 0.3 sec delay
+  };
+
+  const handleHoverLeave = () => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    setIsPaused(false);
+    handleMouseUpOrLeave();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    };
+  }, []);
 
   const totalProductCount = categories.reduce((sum, c) => sum + c.count, 0);
   const allCategories = [{ name: "All", count: totalProductCount }, ...categories];
@@ -320,11 +344,8 @@ export function CategoryFilter({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             className="relative w-full group"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => {
-              setIsPaused(false);
-              handleMouseUpOrLeave();
-            }}
+            onMouseEnter={handleHoverEnter}
+            onMouseLeave={handleHoverLeave}
           >
             {/* Left Edge Subtle Gradient Mask */}
             <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 z-10 bg-gradient-to-r from-[#FDFBF6] to-transparent opacity-80" />

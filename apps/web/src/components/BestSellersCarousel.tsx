@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import type { Product } from "../lib/types";
@@ -20,6 +20,30 @@ export function BestSellersCarousel({
   onQuickView,
 }: BestSellersCarouselProps) {
   const [isPaused, setIsPaused] = useState(false);
+  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // 0.3s Hover Delay: Hover pause triggers only when pointer stays for >= 300ms
+  const handleMouseEnter = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => {
+      setIsPaused(true);
+    }, 300); // 0.3 sec delay
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    setIsPaused(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    };
+  }, []);
+
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
     loop: true,
@@ -89,12 +113,12 @@ export function BestSellersCarousel({
           </div>
         </div>
 
-        {/* Embla Carousel Viewport with Hover Pause */}
+        {/* Embla Carousel Viewport with 0.3s Hover Delay Pause */}
         <div
           className="overflow-hidden"
           ref={emblaRef}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
           onTouchStart={() => setIsPaused(true)}
           onTouchEnd={() => setIsPaused(false)}
         >
