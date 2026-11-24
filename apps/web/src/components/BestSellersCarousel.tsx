@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useState, useRef } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { HallmarkIcon } from "./ui/HallmarkIcon";
 import type { Product } from "../lib/types";
 import { ProductCard } from "./ProductCard";
 
@@ -81,7 +82,7 @@ export function BestSellersCarousel({
         <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-8">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF] px-3.5 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#DDD3C0] mb-2.5 shadow-2xs">
-              <Sparkles className="h-3 w-3 text-[#A68A56]" />
+              <HallmarkIcon className="h-3 w-3 text-[#A68A56]" />
               <span>Tested Favorites</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#26231E] font-serif-heading">

@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import {
-  Sparkles,
   ExternalLink,
   CheckCircle2,
   ArrowRight,
@@ -13,6 +12,7 @@ import {
   Plus,
   Check,
 } from "lucide-react";
+import { HallmarkIcon } from "./ui/HallmarkIcon";
 import type { Product } from "../lib/types";
 import { resolveProductAffiliate } from "../lib/affiliate";
 import { useCartStore } from "../store/useCartStore";
@@ -97,7 +97,7 @@ export function AiRecommenderCard({
           <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 pb-8 border-b border-[#ECE5D6]">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF5E9] px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#ECE5D6] mb-3">
-                <Sparkles className="h-3 w-3 text-[#A68A56]" />
+                <HallmarkIcon className="h-3 w-3 text-[#A68A56]" />
                 <span>Curated AI Intelligence</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#26231E] font-serif-heading">
@@ -295,7 +295,7 @@ function RecommenderPickCard({
               className="p-2 rounded-lg bg-[#FFFFFF] hover:bg-[#ECE5D6] text-[#26231E] border border-[#ECE5D6] transition-colors"
               title="Ask AI"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#A68A56]" />
+              <HallmarkIcon className="h-3.5 w-3.5 text-[#A68A56]" />
             </button>
 
             <a

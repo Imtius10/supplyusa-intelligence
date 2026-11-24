@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Sparkles, Check, ArrowRight, ExternalLink } from "lucide-react";
+import { X, Check, ArrowRight, ExternalLink } from "lucide-react";
+import { HallmarkIcon } from "./ui/HallmarkIcon";
 import type { Product } from "../lib/types";
 import { resolveProductAffiliate } from "../lib/affiliate";
 
@@ -57,7 +58,7 @@ export function AiShoppingQuizModal({
         <div className="flex items-center justify-between pb-4 border-b border-[#EAE2CE]">
           <div className="flex items-center gap-2.5">
             <div className="rounded-xl bg-[#FAF5E9] p-2 text-[#8A6D3B] border border-[#EAE2CE]">
-              <Sparkles className="h-5 w-5 animate-pulse-subtle" />
+              <HallmarkIcon className="h-5 w-5 text-[#8A6D3B]" />
             </div>
             <div>
               <h3 className="text-xl font-bold font-serif-heading text-[#2B2823]">
@@ -252,7 +253,7 @@ export function AiShoppingQuizModal({
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#8A6D3B] hover:bg-[#6F5630] px-4 py-2 text-xs font-semibold text-white shadow-xs"
             >
               <span>See Recommendations</span>
-              <Sparkles className="h-3.5 w-3.5" />
+              <HallmarkIcon className="h-3.5 w-3.5 text-white" />
             </button>
           )}
 

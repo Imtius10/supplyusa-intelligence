@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Search, AlertCircle, Sparkles, X } from "lucide-react";
+import { Search, AlertCircle, X } from "lucide-react";
+import { HallmarkIcon } from "./ui/HallmarkIcon";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { Header } from "./Header";
 import { Hero } from "./Hero";
@@ -156,7 +157,7 @@ export function HomeClient({
                 <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 mb-12">
                   <div>
                     <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF5E9] px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#ECE5D6] mb-3">
-                      <Sparkles className="h-3 w-3 text-[#A68A56]" />
+                      <HallmarkIcon className="h-3 w-3 text-[#A68A56]" />
                       <span>Verified Laboratory Catalog</span>
                     </div>
                     <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#26231E] font-serif-heading">

@@ -3,13 +3,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import {
-  Sparkles,
   X,
   Send,
   ExternalLink,
   ShoppingBag,
   Scale,
 } from "lucide-react";
+import { HallmarkIcon } from "./ui/HallmarkIcon";
 import type { Product } from "../lib/types";
 import { resolveProductAffiliate } from "../lib/affiliate";
 
@@ -109,7 +109,7 @@ export function AiAssistantModal({
         <div className="flex items-center justify-between border-b border-[#ECE5D6] bg-[#FAF5E9]/90 backdrop-blur-md px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#26231E] border border-[#A68A56]/60 text-white shadow-xs">
-              <Sparkles className="h-4 w-4 text-[#E5C378] animate-pulse" />
+              <HallmarkIcon className="h-4 w-4 text-[#E5C378]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -196,7 +196,7 @@ export function AiAssistantModal({
 
           {loading && (
             <div className="flex items-center gap-2 text-xs text-[#8A6D3B] bg-[#FAF5E9] p-3 rounded-2xl w-fit border border-[#ECE5D6]">
-              <Sparkles className="h-4 w-4 animate-spin text-[#A68A56]" />
+              <HallmarkIcon className="h-4 w-4 animate-spin text-[#A68A56]" />
               <span>Analyzing tested catalog specifications...</span>
             </div>
           )}

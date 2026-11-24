@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Sparkles, ShieldCheck, Cpu } from "lucide-react";
+import { ShieldCheck, Cpu } from "lucide-react";
 
 export function Footer() {
   return (

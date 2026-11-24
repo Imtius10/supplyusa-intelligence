@@ -8,11 +8,11 @@ import {
   ExternalLink,
   CheckCircle2,
   XCircle,
-  Sparkles,
   ArrowRight,
   AlertTriangle,
   ShoppingBag,
 } from "lucide-react";
+import { HallmarkIcon } from "./ui/HallmarkIcon";
 import type { Product } from "../lib/types";
 import { resolveProductAffiliate } from "../lib/affiliate";
 
@@ -128,7 +128,7 @@ export function ComparisonSection({
                     }}
                     className="btn-secondary py-2 text-[10px]"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-[#A68A56]" />
+                    <HallmarkIcon className="h-3.5 w-3.5 text-[#A68A56]" />
                     <span>AI Comparative Verdict</span>
                   </button>
                 )}

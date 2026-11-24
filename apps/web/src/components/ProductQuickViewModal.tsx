@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Image from "next/image";
 import {
   X,
-  Sparkles,
   ExternalLink,
   CheckCircle2,
   XCircle,
@@ -12,6 +11,7 @@ import {
   Check,
   ShoppingBag,
 } from "lucide-react";
+import { HallmarkIcon } from "./ui/HallmarkIcon";
 import type { Product } from "../lib/types";
 import { resolveProductAffiliate } from "../lib/affiliate";
 import { useCartStore } from "../store/useCartStore";
@@ -174,7 +174,7 @@ export function ProductQuickViewModal({
                 }}
                 className="w-full sm:w-auto p-3 rounded-xl bg-white hover:bg-[#FAF5E9] text-[#26231E] border border-[#ECE5D6] transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#A68A56]" />
+                <HallmarkIcon className="h-3.5 w-3.5 text-[#A68A56]" />
                 <span>Ask AI</span>
               </button>
             </div>

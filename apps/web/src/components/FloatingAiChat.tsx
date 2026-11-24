@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import {
-  Sparkles,
   X,
   Send,
   ExternalLink,
@@ -13,6 +12,7 @@ import {
   Plus,
   Check,
 } from "lucide-react";
+import { HallmarkIcon } from "./ui/HallmarkIcon";
 import type { Product } from "../lib/types";
 import { resolveProductAffiliate } from "../lib/affiliate";
 import { useAiChatStore } from "../store/useAiChatStore";
@@ -64,7 +64,7 @@ export function FloatingAiChat({ onCompareProduct }: FloatingAiChatProps) {
           <div className="flex items-center justify-between border-b border-[#ECE5D6] bg-[#FAF5E9]/95 backdrop-blur-md px-5 py-3.5">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#26231E] border border-[#A68A56]/60 shadow-xs">
-                <Sparkles className="h-4 w-4 text-[#E5C378] animate-pulse" />
+                <HallmarkIcon className="h-4 w-4 text-[#E5C378]" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -168,7 +168,7 @@ export function FloatingAiChat({ onCompareProduct }: FloatingAiChatProps) {
 
             {loading && (
               <div className="flex items-center gap-2 text-xs text-[#8A6D3B] bg-[#FAF5E9] p-3 rounded-2xl w-fit border border-[#ECE5D6] animate-pulse">
-                <Sparkles className="h-3.5 w-3.5 animate-spin text-[#A68A56]" />
+                <HallmarkIcon className="h-3.5 w-3.5 animate-spin text-[#A68A56]" />
                 <span>Elena is reviewing verified testing records...</span>
               </div>
             )}

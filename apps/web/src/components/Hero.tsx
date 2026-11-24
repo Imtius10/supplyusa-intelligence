@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, ArrowRight, ShieldCheck, Cpu, Layers, Search } from "lucide-react";
+import { ArrowRight, ShieldCheck, Cpu, Layers, Search } from "lucide-react";
 import { Hero3DViewer } from "./three/Hero3DViewer";
 import { Reveal } from "./motion/Reveal";
 

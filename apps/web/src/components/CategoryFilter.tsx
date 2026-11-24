@@ -19,9 +19,9 @@ import {
   ChevronRight,
   ChevronDown,
   ChevronUp,
-  Sparkles,
   SlidersHorizontal,
 } from "lucide-react";
+import { HallmarkIcon } from "./ui/HallmarkIcon";
 import { motion, AnimatePresence } from "framer-motion";
 import type { CategorySummary } from "../lib/types";
 
@@ -291,7 +291,7 @@ export function CategoryFilter({
             <div className="rounded-2xl bg-[#FFFFFF] p-4 sm:p-5 border-2 border-[#DDD3C0] shadow-sm mb-2">
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#ECE5D6]">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#A68A56]" />
+                  <HallmarkIcon className="h-4 w-4 text-[#A68A56]" />
                   <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8A6D3B]">
                     All 12 Curated Departments &bull; Horizontal View
                   </span>

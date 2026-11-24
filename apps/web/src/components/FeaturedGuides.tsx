@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { BookOpen, Clock, Layers, ArrowUpRight, Sparkles } from "lucide-react";
+import { BookOpen, Clock, Layers, ArrowUpRight } from "lucide-react";
+import { HallmarkIcon } from "./ui/HallmarkIcon";
 import type { Article } from "../lib/types";
 
 interface FeaturedGuidesProps {
@@ -116,7 +117,7 @@ function GuideCard({ guide, onAskAi }: { guide: Article; onAskAi?: (guide: Artic
             }}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF5E9] hover:bg-[#F0E8D5] px-3 py-1 text-[10px] text-[#8A6D3B] hover:text-[#26231E] border border-[#ECE5D6] transition-colors font-medium shadow-2xs"
           >
-            <Sparkles className="h-3 w-3 text-[#A68A56]" />
+            <HallmarkIcon className="h-3 w-3 text-[#A68A56]" />
             <span>Ask Elena</span>
           </button>
         )}

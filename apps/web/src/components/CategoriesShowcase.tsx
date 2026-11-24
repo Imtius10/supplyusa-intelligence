@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { ArrowUpRight, Sparkles, Layers } from "lucide-react";
+import { ArrowUpRight, Layers } from "lucide-react";
 import { Reveal } from "./motion/Reveal";
 
 interface CategoryShowcaseItem {
