@@ -46,12 +46,12 @@ export function ProductCard({
   const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
   const addItem = useCartStore((state) => state.addItem);
 
-  // 0.3s Hover Delay: Hover state triggers only when pointer stays for >= 300ms
+  // 0.5s Hover Delay: Hover state triggers only when pointer stays for >= 500ms
   const handleMouseEnter = () => {
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     hoverTimerRef.current = setTimeout(() => {
       setIsHovered(true);
-    }, 300); // 0.3 sec delay
+    }, 500); // 0.5 sec delay
   };
 
   const handleMouseLeave = () => {

@@ -63,12 +63,12 @@ export function CategoryFilter({
   const scrollLeftStartRef = useRef(0);
   const draggedDistanceRef = useRef(0);
 
-  // 0.3s Hover Delay: Hover pause triggers only when pointer stays for >= 300ms
+  // 0.5s Hover Delay: Hover pause triggers only when pointer stays for >= 500ms
   const handleHoverEnter = () => {
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     hoverTimerRef.current = setTimeout(() => {
       setIsPaused(true);
-    }, 300); // 0.3 sec delay
+    }, 500); // 0.5 sec delay
   };
 
   const handleHoverLeave = () => {

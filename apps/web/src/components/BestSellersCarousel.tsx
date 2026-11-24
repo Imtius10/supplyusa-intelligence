@@ -22,12 +22,12 @@ export function BestSellersCarousel({
   const [isPaused, setIsPaused] = useState(false);
   const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 0.3s Hover Delay: Hover pause triggers only when pointer stays for >= 300ms
+  // 0.5s Hover Delay: Hover pause triggers only when pointer stays for >= 500ms
   const handleMouseEnter = () => {
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     hoverTimerRef.current = setTimeout(() => {
       setIsPaused(true);
-    }, 300); // 0.3 sec delay
+    }, 500); // 0.5 sec delay
   };
 
   const handleMouseLeave = () => {
