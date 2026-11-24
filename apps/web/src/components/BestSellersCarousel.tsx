@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ChevronLeft, ChevronRight, Sparkles, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import type { Product } from "../lib/types";
 import { ProductCard } from "./ProductCard";
 
@@ -35,7 +35,7 @@ export function BestSellersCarousel({
     if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
 
-  // Smooth Auto-advancing Carousel Timer
+  // Smooth Auto-advancing Carousel Timer (naturally pauses on hover)
   useEffect(() => {
     if (!emblaApi) return;
 
@@ -43,7 +43,7 @@ export function BestSellersCarousel({
       if (!isPaused && emblaApi) {
         emblaApi.scrollNext();
       }
-    }, 3200);
+    }, 3500);
 
     return () => clearInterval(interval);
   }, [emblaApi, isPaused]);
@@ -56,33 +56,20 @@ export function BestSellersCarousel({
         {/* Header & Controls */}
         <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-8">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#FFFFFF] px-3.5 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#DDD3C0] mb-2.5 shadow-2xs">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF] px-3.5 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#DDD3C0] mb-2.5 shadow-2xs">
               <Sparkles className="h-3 w-3 text-[#A68A56]" />
               <span>Tested Favorites</span>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10b981] animate-pulse" />
-              <span className="text-[9px] text-[#5E5849] font-normal lowercase tracking-normal">
-                {isPaused ? "paused" : "auto-moving"}
-              </span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#26231E] font-serif-heading">
               Best Sellers Collection
             </h2>
             <p className="text-xs sm:text-sm text-[#5E5849] mt-1.5 max-w-lg leading-relaxed font-light">
-              Consistently highest rated by independent consumers and lab tests. Auto-advances smoothly — hover any card to inspect specs and pause.
+              Consistently highest rated by independent consumers and lab tests across all categories.
             </p>
           </div>
 
-          {/* Carousel Controls */}
+          {/* Carousel Navigation */}
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsPaused(!isPaused)}
-              className="p-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#FAF5E9] border-2 border-[#DDD3C0] text-[#26231E] hover:border-[#A68A56] transition-colors shadow-2xs"
-              aria-label={isPaused ? "Resume auto-scroll" : "Pause auto-scroll"}
-              title={isPaused ? "Resume auto-scroll" : "Pause auto-scroll"}
-            >
-              {isPaused ? <Play className="h-3.5 w-3.5 text-[#8A6D3B]" /> : <Pause className="h-3.5 w-3.5 text-[#5E5849]" />}
-            </button>
             <button
               type="button"
               onClick={scrollPrev}

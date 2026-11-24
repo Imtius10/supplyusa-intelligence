@@ -59,33 +59,35 @@ export function CategoryFilter({
         </span>
       </div>
 
-      {/* Strictly Single Horizontal Line with Smooth Horizontal Scrolling */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none flex-nowrap w-full">
-        {allCategories.map((cat) => {
-          const isSelected = selectedCategory === cat.name;
-          return (
-            <button
-              key={cat.name}
-              type="button"
-              onClick={() => onSelectCategory(cat.name)}
-              className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-200 border ${
-                isSelected
-                  ? "bg-[#26231E] text-[#FDFBF6] border-[#26231E] shadow-sm"
-                  : "bg-[#FFFFFF] text-[#5E5849] border-[#ECE5D6] hover:bg-[#FAF5E9] hover:text-[#26231E] hover:border-[#A68A56]/50"
-              }`}
-            >
-              {CATEGORY_ICONS[cat.name] || <Layers className="h-3.5 w-3.5 text-[#A68A56]" />}
-              <span>{cat.name}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.2 text-[9px] font-medium ${
-                  isSelected ? "bg-[#3B362E] text-[#FDFBF6]" : "bg-[#FAF5E9] text-[#8A6D3B]"
+      {/* Strictly Single Horizontal Line with Smooth Horizontal Scrolling and Breathing Room */}
+      <div className="relative w-full">
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-3 pt-1 px-0.5 pr-12 scrollbar-none flex-nowrap w-full scroll-smooth">
+          {allCategories.map((cat) => {
+            const isSelected = selectedCategory === cat.name;
+            return (
+              <button
+                key={cat.name}
+                type="button"
+                onClick={() => onSelectCategory(cat.name)}
+                className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-200 border-2 ${
+                  isSelected
+                    ? "bg-[#26231E] text-[#FDFBF6] border-[#26231E] shadow-sm"
+                    : "bg-[#FFFFFF] text-[#5E5849] border-[#DDD3C0] hover:bg-[#FAF5E9] hover:text-[#26231E] hover:border-[#A68A56]"
                 }`}
               >
-                {cat.count}
-              </span>
-            </button>
-          );
-        })}
+                {CATEGORY_ICONS[cat.name] || <Layers className="h-3.5 w-3.5 text-[#A68A56]" />}
+                <span>{cat.name}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${
+                    isSelected ? "bg-[#3B362E] text-[#FDFBF6]" : "bg-[#FAF5E9] text-[#8A6D3B]"
+                  }`}
+                >
+                  {cat.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

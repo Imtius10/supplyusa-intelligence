@@ -59,7 +59,6 @@ export function ProductCard({
 
   return (
     <article
-      data-cursor="View"
       onClick={() => onQuickView?.(product)}
       className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#ECE5D6] bg-[#FFFFFF] p-5 shadow-[0_1px_3px_rgba(38,35,30,0.03)] transition-all duration-500 ease-out hover:scale-[1.03] hover:-translate-y-2 hover:rounded-[36px] hover:bg-[#FAF6EE] hover:border-[#A68A56] hover:shadow-[0_24px_48px_-12px_rgba(38,35,30,0.12),0_0_0_1.5px_rgba(166,138,86,0.35)] cursor-pointer"
     >

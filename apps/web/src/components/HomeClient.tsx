@@ -25,12 +25,14 @@ import type { Product, Article, CategorySummary } from "../lib/types";
 
 interface HomeClientProps {
   products: Product[];
+  bestSellers?: Product[];
   categories: CategorySummary[];
   featuredGuides: Article[];
 }
 
 export function HomeClient({
   products,
+  bestSellers,
   categories,
   featuredGuides,
 }: HomeClientProps) {
@@ -116,9 +118,9 @@ export function HomeClient({
             onOpenQuiz={() => setIsQuizModalOpen(true)}
           />
 
-          {/* 4. Best Sellers Embla Carousel */}
+          {/* 4. Best Sellers Embla Carousel - Curated Diverse Categories */}
           <BestSellersCarousel
-            products={products}
+            products={bestSellers && bestSellers.length > 0 ? bestSellers : products}
             onToggleCompare={handleToggleCompare}
             onAskAi={(p) => handleOpenAi(`Tell me more about ${p.name}`)}
             onQuickView={(p) => setQuickViewProduct(p)}

@@ -130,6 +130,41 @@ export function getCategoriesWithCounts(): CategorySummary[] {
   return sorted;
 }
 
+export function getBestSellers(limit = 14): Product[] {
+  const all = getAllProducts();
+  const seenImages = new Set<string>();
+  const byCategory: Record<string, Product[]> = {};
+
+  for (const p of all) {
+    const cat = p.category || "Home & Garden";
+    if (!byCategory[cat]) byCategory[cat] = [];
+    byCategory[cat].push(p);
+  }
+
+  const result: Product[] = [];
+  const categories = Object.keys(byCategory);
+
+  // Round robin across diverse categories so carousel showcases genuine, non-repetitive variety
+  let round = 0;
+  while (result.length < limit && round < 6) {
+    for (const cat of categories) {
+      const catList = byCategory[cat];
+      for (const p of catList) {
+        const img = p.image?.src;
+        if (img && !seenImages.has(img) && (p.pros?.length > 0 || p.highlights?.length > 0 || p.bestFor)) {
+          seenImages.add(img);
+          result.push(p);
+          break;
+        }
+      }
+      if (result.length >= limit) break;
+    }
+    round++;
+  }
+
+  return result;
+}
+
 export function getFeaturedProducts(limit = 32): Product[] {
   const all = getAllProducts();
 
