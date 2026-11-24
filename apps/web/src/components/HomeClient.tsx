@@ -1,0 +1,282 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import { Search, AlertCircle, Sparkles, X } from "lucide-react";
+import { AnnouncementBar } from "./AnnouncementBar";
+import { Header } from "./Header";
+import { Hero } from "./Hero";
+import { BestSellersCarousel } from "./BestSellersCarousel";
+import { CategoriesShowcase } from "./CategoriesShowcase";
+import { BrandStory } from "./BrandStory";
+import { AiRecommenderCard } from "./AiRecommenderCard";
+import { CategoryFilter } from "./CategoryFilter";
+import { ProductCard } from "./ProductCard";
+import { FeaturedGuides } from "./FeaturedGuides";
+import { ComparisonSection } from "./ComparisonSection";
+import { CartDrawer } from "./CartDrawer";
+import { ProductQuickViewModal } from "./ProductQuickViewModal";
+import { AiShoppingQuizModal } from "./AiShoppingQuizModal";
+import { FloatingAiChat } from "./FloatingAiChat";
+import { Footer } from "./Footer";
+import { CustomCursor } from "./motion/CustomCursor";
+import { SmoothScroll } from "./motion/SmoothScroll";
+import { useAiChatStore } from "../store/useAiChatStore";
+import type { Product, Article, CategorySummary } from "../lib/types";
+
+interface HomeClientProps {
+  products: Product[];
+  categories: CategorySummary[];
+  featuredGuides: Article[];
+}
+
+export function HomeClient({
+  products,
+  categories,
+  featuredGuides,
+}: HomeClientProps) {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchFilter, setSearchFilter] = useState("");
+  const [comparedProducts, setComparedProducts] = useState<Product[]>([]);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
+
+  const openAiChat = useAiChatStore((state) => state.openChat);
+
+  // Compare toggling logic
+  const handleToggleCompare = (product: Product) => {
+    const key = product.asin || product.name;
+    const exists = comparedProducts.some((p) => (p.asin || p.name) === key);
+
+    if (exists) {
+      setComparedProducts((prev) => prev.filter((p) => (p.asin || p.name) !== key));
+    } else {
+      if (comparedProducts.length >= 3) {
+        alert("You can compare up to 3 products at a time.");
+        return;
+      }
+      setComparedProducts((prev) => [...prev, product]);
+    }
+  };
+
+  const handleRemoveCompare = (key: string) => {
+    setComparedProducts((prev) => prev.filter((p) => (p.asin || p.name) !== key));
+  };
+
+  const handleOpenAi = (query = "") => {
+    openAiChat(query);
+  };
+
+  // Filtered products list
+  const filteredProducts = useMemo(() => {
+    return products.filter((p) => {
+      // Category filter
+      if (selectedCategory !== "All" && p.category !== selectedCategory) {
+        return false;
+      }
+
+      // Search term filter
+      if (searchFilter.trim()) {
+        const q = searchFilter.toLowerCase();
+        const matchesName = (p.name || "").toLowerCase().includes(q);
+        const matchesSummary = (p.summary || "").toLowerCase().includes(q);
+        const matchesCat = (p.category || "").toLowerCase().includes(q);
+        const matchesBestFor = (p.bestFor || "").toLowerCase().includes(q);
+        return matchesName || matchesSummary || matchesCat || matchesBestFor;
+      }
+
+      return true;
+    });
+  }, [products, selectedCategory, searchFilter]);
+
+  return (
+    <SmoothScroll>
+      <div className="flex min-h-screen flex-col bg-[#FDFBF6] text-[#5E5849] selection:bg-[#A68A56]/20 selection:text-[#26231E]">
+        {/* Luxury Custom Cursor for Desktop */}
+        <CustomCursor />
+
+        {/* 1. Announcement Bar with Free Shipping Message */}
+        <AnnouncementBar />
+
+        {/* 2. Scroll-Aware Minimal Luxury Header */}
+        <Header
+          comparedCount={comparedProducts.length}
+          onOpenCompare={() => {
+            if (comparedProducts.length === 0) {
+              setComparedProducts(products.slice(0, 2));
+            }
+          }}
+          onOpenAiChat={handleOpenAi}
+          onOpenQuiz={() => setIsQuizModalOpen(true)}
+        />
+
+        <main className="flex-1">
+          {/* 3. Hero Section with 3D React Three Fiber Product Viewer */}
+          <Hero
+            onSearchAi={handleOpenAi}
+            onOpenQuiz={() => setIsQuizModalOpen(true)}
+          />
+
+          {/* 4. Best Sellers Embla Carousel */}
+          <BestSellersCarousel
+            products={products}
+            onToggleCompare={handleToggleCompare}
+            onAskAi={(p) => handleOpenAi(`Tell me more about ${p.name}`)}
+            onQuickView={(p) => setQuickViewProduct(p)}
+          />
+
+          {/* 5. PREMIUM ALL CATEGORIES SHOWCASE SECTION */}
+          <CategoriesShowcase
+            onSelectCategory={(catName) => setSelectedCategory(catName)}
+          />
+
+          {/* 6. Brand Manifesto Story with Lab Certificate */}
+          <BrandStory />
+
+          {/* 7. AI Recommender Card Section */}
+          <AiRecommenderCard
+            products={products}
+            onOpenAiChat={handleOpenAi}
+            onCompareProduct={handleToggleCompare}
+          />
+
+          {/* 8. Full Product Catalog with In-Page Department Selector */}
+          <section className="py-20 sm:py-28 bg-[#FDFBF6]">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              {/* Department Pills */}
+              <CategoryFilter
+                categories={categories}
+                selectedCategory={selectedCategory}
+                onSelectCategory={setSelectedCategory}
+              />
+
+              {/* Product Grid Header */}
+              <div id="products" className="pt-8 sm:pt-12">
+                <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 mb-12">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF5E9] px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#ECE5D6] mb-3">
+                      <Sparkles className="h-3 w-3 text-[#A68A56]" />
+                      <span>Verified Laboratory Catalog</span>
+                    </div>
+                    <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#26231E] font-serif-heading">
+                      Trending & Top-Rated Products
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#5E5849] mt-2 max-w-xl leading-[1.6]">
+                      Curated selections tested for endurance, build quality, and value. Cards are compact by default and smoothly lengthen on hover to reveal specs and quick actions.
+                    </p>
+                  </div>
+
+                  {/* Search Bar */}
+                  <div className="relative w-full sm:w-80">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A68A56]" />
+                    <input
+                      type="text"
+                      value={searchFilter}
+                      onChange={(e) => setSearchFilter(e.target.value)}
+                      placeholder="Filter products or specs..."
+                      className="w-full rounded-full bg-[#FFFFFF] pl-10 pr-10 py-2.5 text-xs text-[#26231E] placeholder:text-[#9A9282] border border-[#ECE5D6] shadow-xs focus:outline-hidden focus:border-[#A68A56] focus:shadow-[0_4px_16px_rgba(166,138,86,0.1)] transition-all"
+                    />
+                    {searchFilter && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchFilter("")}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#9A9282] hover:text-[#26231E]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Cards Grid: Compact Short Cards that Expand on Hover */}
+                {filteredProducts.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 items-start">
+                    {filteredProducts.slice(0, 32).map((product) => {
+                      const key = product.asin || product.name;
+                      const isCompared = comparedProducts.some(
+                        (p) => (p.asin || p.name) === key
+                      );
+
+                      return (
+                        <ProductCard
+                          key={key}
+                          product={product}
+                          isCompared={isCompared}
+                          onToggleCompare={handleToggleCompare}
+                          onAskAi={(p) =>
+                            handleOpenAi(`Tell me about the pros and cons of ${p.name}`)
+                          }
+                          onQuickView={(p) => setQuickViewProduct(p)}
+                        />
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center p-16 rounded-2xl border border-[#ECE5D6] bg-[#FFFFFF] text-center shadow-xs">
+                    <AlertCircle className="h-8 w-8 text-[#A68A56] mb-3" />
+                    <h3 className="text-xl font-normal font-serif-heading text-[#26231E]">
+                      No products found
+                    </h3>
+                    <p className="text-xs text-[#9A9282] mt-1 max-w-sm">
+                      No items matched &ldquo;{searchFilter}&rdquo; in {selectedCategory}. Try resetting filters.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory("All");
+                        setSearchFilter("");
+                      }}
+                      className="btn-primary mt-6 rounded-lg py-2.5 px-6 text-[10px]"
+                    >
+                      Reset All Filters
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* 9. Featured Editorial Buying Guides */}
+          <FeaturedGuides
+            guides={featuredGuides}
+            onAskAiGuide={(guide) =>
+              handleOpenAi(
+                `What are the key lab findings and top recommended products in the guide: "${guide.title}"?`
+              )
+            }
+          />
+        </main>
+
+        {/* 10. Zustand Slide-In Cart Drawer */}
+        <CartDrawer />
+
+        {/* 11. Product Quick View Modal */}
+        <ProductQuickViewModal
+          product={quickViewProduct}
+          onClose={() => setQuickViewProduct(null)}
+          onAskAi={(p) => handleOpenAi(`Tell me all details about ${p.name}`)}
+        />
+
+        {/* 12. Sticky Comparison Bar & Drawer */}
+        <ComparisonSection
+          comparedProducts={comparedProducts}
+          onRemoveProduct={handleRemoveCompare}
+          onClearComparison={() => setComparedProducts([])}
+          onOpenAiWithPrompt={handleOpenAi}
+        />
+
+        {/* 13. AI Shopping Quiz Modal */}
+        <AiShoppingQuizModal
+          isOpen={isQuizModalOpen}
+          onClose={() => setIsQuizModalOpen(false)}
+          products={products}
+        />
+
+        {/* 14. Single Unified AI Shopping Advisor (Trigger & Console) */}
+        <FloatingAiChat onCompareProduct={handleToggleCompare} />
+
+        {/* 15. Footer */}
+        <Footer />
+      </div>
+    </SmoothScroll>
+  );
+}

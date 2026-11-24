@@ -1,0 +1,182 @@
+"use client";
+
+import React from "react";
+import Image from "next/image";
+import { ArrowUpRight, Sparkles, Layers } from "lucide-react";
+import { Reveal } from "./motion/Reveal";
+
+interface CategoryShowcaseItem {
+  name: string;
+  count: number;
+  description: string;
+  imageUrl: string;
+  tag: string;
+}
+
+const FEATURED_DEPARTMENTS: CategoryShowcaseItem[] = [
+  {
+    name: "Tech & Gadgets",
+    count: 147,
+    description: "Laptops, precision audio, smart home devices, and computer peripherals.",
+    imageUrl: "https://www.supplyusa.com/images/wp-content/uploads/2025/08/Apple-MacBook-Air-13-inch.webp",
+    tag: "High Performance",
+  },
+  {
+    name: "Home & Garden",
+    count: 388,
+    description: "True HEPA air purifiers, climate control, indoor living, and garden tools.",
+    imageUrl: "https://www.supplyusa.com/images/wp-content/uploads/2025/05/Air-Purifiers-for-Cleaner-Air-at-Home.webp",
+    tag: "Daily Living",
+  },
+  {
+    name: "Kitchen",
+    count: 117,
+    description: "Pre-seasoned cast iron skillets, chef knives, bakeware, and countertop appliances.",
+    imageUrl: "https://www.supplyusa.com/social/best-bakeware-oven-pans.jpg",
+    tag: "Culinary Craft",
+  },
+  {
+    name: "Health & Lifestyle",
+    count: 122,
+    description: "Accurate blood pressure monitors, wellness tools, massage, and ergonomics.",
+    imageUrl: "https://www.supplyusa.com/images/wp-content/uploads/2025/06/Best-Blood-Pressure-Monitors-for-Accurate-Readings-at-Home.webp",
+    tag: "Clinical Precision",
+  },
+  {
+    name: "Baby & Kids",
+    count: 62,
+    description: "BPA-free feeding gear, nursery safety systems, strollers, and care essentials.",
+    imageUrl: "https://www.supplyusa.com/images/wp-content/uploads/2025/06/Baby-feeding-gear.webp",
+    tag: "Pediatric Verified",
+  },
+  {
+    name: "Office & Work From Home",
+    count: 22,
+    description: "Ergonomic seating, workspace organization, monitors, and productivity gear.",
+    imageUrl: "https://www.supplyusa.com/social/best-desk-accessories-2027.jpg",
+    tag: "Productivity",
+  },
+  {
+    name: "Pet Supplies",
+    count: 40,
+    description: "Automated feeders, pet grooming, safe toys, and everyday pet comfort.",
+    imageUrl: "https://www.supplyusa.com/images/wp-content/uploads/2026/02/Untitled-design.png",
+    tag: "Care & Comfort",
+  },
+  {
+    name: "Gifts",
+    count: 85,
+    description: "Thoughtfully curated gifts, luxury keepsakes, and heirloom-quality finds.",
+    imageUrl: "https://www.supplyusa.com/images/wp-content/uploads/2026/03/Untitled-design-68.png",
+    tag: "Curated Selections",
+  },
+];
+
+interface CategoriesShowcaseProps {
+  onSelectCategory: (categoryName: string) => void;
+}
+
+export function CategoriesShowcase({ onSelectCategory }: CategoriesShowcaseProps) {
+  const handleCategoryClick = (catName: string) => {
+    onSelectCategory(catName);
+    const target = document.getElementById("products");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  return (
+    <section id="categories" className="py-24 sm:py-32 bg-[#FAF5E9] border-t border-[#ECE5D6]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 mb-14">
+          <div>
+            <Reveal>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#ECE5D6] mb-3 shadow-2xs">
+                <Layers className="h-3 w-3 text-[#A68A56]" />
+                <span>Curated Departments</span>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-[#26231E] font-serif-heading">
+                Explore by Specialized Department
+              </h2>
+            </Reveal>
+
+            <Reveal delay={0.2}>
+              <p className="text-xs sm:text-sm text-[#5E5849] mt-2.5 max-w-2xl leading-[1.7] font-light">
+                Discover 1,105 independently tested products cataloged into specialized consumer domains. Click any department to filter top recommendations and side-by-side specifications.
+              </p>
+            </Reveal>
+          </div>
+
+          <Reveal delay={0.2}>
+            <button
+              type="button"
+              onClick={() => handleCategoryClick("All")}
+              className="btn-secondary rounded-full py-2 px-5 text-[10px] whitespace-nowrap bg-white hover:bg-[#F2EBDC]"
+            >
+              <span>View All 1,105 Products</span>
+              <ArrowUpRight className="h-3 w-3 text-[#A68A56]" />
+            </button>
+          </Reveal>
+        </div>
+
+        {/* Premium Department Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+          {FEATURED_DEPARTMENTS.map((dept, idx) => (
+            <Reveal key={dept.name} delay={idx * 0.05}>
+              <div
+                onClick={() => handleCategoryClick(dept.name)}
+                className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#ECE5D6] bg-white p-6 shadow-[0_2px_12px_rgba(38,35,30,0.04)] hover:shadow-[0_20px_40px_-15px_rgba(38,35,30,0.12),0_0_0_1.5px_rgba(166,138,86,0.4)] hover:border-[#A68A56] hover:-translate-y-1.5 transition-all duration-500 ease-out cursor-pointer"
+              >
+                <div>
+                  {/* Department Image Stage */}
+                  <div
+                    className="relative h-44 w-full rounded-2xl overflow-hidden bg-[#FAF5E9] border border-[#ECE5D6]/70"
+                    style={{ position: "relative" }}
+                  >
+                    <Image
+                      src={dept.imageUrl}
+                      alt={dept.name}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+
+                    {/* Department Tag Overlay */}
+                    <span className="absolute top-2.5 left-2.5 rounded-full bg-white/95 backdrop-blur-xs px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] uppercase text-[#8A6D3B] border border-[#ECE5D6]/80 shadow-2xs">
+                      {dept.tag}
+                    </span>
+
+                    {/* Count Pill */}
+                    <span className="absolute bottom-2.5 right-2.5 rounded-full bg-[#26231E]/90 backdrop-blur-xs px-2.5 py-0.5 text-[9px] font-sans font-medium text-white shadow-xs">
+                      {dept.count} tested picks
+                    </span>
+                  </div>
+
+                  {/* Title and Editorial Summary */}
+                  <div className="mt-5">
+                    <h3 className="text-xl font-normal font-serif-heading text-[#26231E] group-hover:text-[#8A6D3B] transition-colors leading-snug">
+                      {dept.name}
+                    </h3>
+                    <p className="mt-2 text-xs text-[#5E5849] leading-[1.65] font-light line-clamp-2">
+                      {dept.description}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Footer Action */}
+                <div className="mt-6 pt-3.5 border-t border-[#ECE5D6] flex items-center justify-between text-[10px] font-semibold tracking-[0.14em] uppercase text-[#8A6D3B] group-hover:text-[#26231E] transition-colors">
+                  <span>Explore Department</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

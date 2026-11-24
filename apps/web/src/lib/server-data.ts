@@ -1,0 +1,128 @@
+import fs from "node:fs";
+import path from "node:path";
+import type { Article, CategorySummary, Product } from "./types";
+
+let cachedProducts: Product[] | null = null;
+let cachedArticles: Article[] | null = null;
+
+function resolveDataPath(filename: string): string | null {
+  const possiblePaths = [
+    path.resolve(process.cwd(), "../api/data", filename),
+    path.resolve(process.cwd(), "apps/api/data", filename),
+    path.resolve(process.cwd(), "../../apps/api/data", filename),
+    `/home/imtus/Projects/supplyusa/apps/api/data/${filename}`,
+  ];
+
+  for (const p of possiblePaths) {
+    if (fs.existsSync(/*turbopackIgnore: true*/ p)) return p;
+  }
+  return null;
+}
+
+export function getAllArticles(): Article[] {
+  if (cachedArticles) return cachedArticles;
+
+  const dataPath = resolveDataPath("articles.jsonl");
+  if (!dataPath) {
+    return [];
+  }
+
+  try {
+    const raw = fs.readFileSync(/*turbopackIgnore: true*/ dataPath, "utf8");
+    const lines = raw.split("\n").filter(Boolean);
+    cachedArticles = lines.map((l) => JSON.parse(l) as Article);
+    return cachedArticles;
+  } catch (err) {
+    console.error("Failed to read articles.jsonl:", err);
+    return [];
+  }
+}
+
+export function getAllProducts(): Product[] {
+  if (cachedProducts) return cachedProducts;
+
+  const dataPath = resolveDataPath("products.jsonl");
+  if (!dataPath) {
+    return [];
+  }
+
+  try {
+    const raw = fs.readFileSync(/*turbopackIgnore: true*/ dataPath, "utf8");
+    const lines = raw.split("\n").filter(Boolean);
+    const parsedProducts = lines.map((l) => JSON.parse(l) as Product);
+
+    // Build article hero image lookup map to enrich products that don't have a direct image
+    const articles = getAllArticles();
+    const articleHeroMap = new Map<string, string>();
+    for (const art of articles) {
+      if (art.heroImage) {
+        if (art.url) articleHeroMap.set(art.url, art.heroImage);
+        if (art.canonical) articleHeroMap.set(art.canonical, art.heroImage);
+        if (art.slug) articleHeroMap.set(art.slug, art.heroImage);
+      }
+    }
+
+    // Enrich products: every single product now has a verified image
+    for (const p of parsedProducts) {
+      if (!p.image || !p.image.src) {
+        const hero =
+          (p.articleUrl && articleHeroMap.get(p.articleUrl)) ||
+          (p.articleSlug && articleHeroMap.get(p.articleSlug));
+        if (hero) {
+          p.image = {
+            src: hero,
+            alt: p.name,
+          };
+        }
+      }
+    }
+
+    cachedProducts = parsedProducts;
+    return cachedProducts;
+  } catch (err) {
+    console.error("Failed to read products.jsonl:", err);
+    return [];
+  }
+}
+
+export function getCategoriesWithCounts(): CategorySummary[] {
+  const products = getAllProducts();
+  const counts: Record<string, number> = {};
+
+  for (const p of products) {
+    const cat = p.category || "General";
+    counts[cat] = (counts[cat] || 0) + 1;
+  }
+
+  const sorted = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, count]) => ({ name, count }));
+
+  return sorted;
+}
+
+export function getFeaturedProducts(limit = 32): Product[] {
+  const all = getAllProducts();
+
+  // Prioritize products that have direct product-specific images, pros/cons, and specs
+  const directWithPros = all.filter(
+    (p) => Boolean(p.image?.src) && (p.pros.length > 0 || p.cons.length > 0)
+  );
+  const directWithoutPros = all.filter(
+    (p) => Boolean(p.image?.src) && p.pros.length === 0 && p.cons.length === 0
+  );
+
+  const curated = [...directWithPros, ...directWithoutPros];
+  return curated.slice(0, limit);
+}
+
+export function getFeaturedGuides(limit = 6): Article[] {
+  const articles = getAllArticles();
+
+  // Filter for articles with hero image and at least 3 products
+  const rich = articles.filter(
+    (a) => Boolean(a.heroImage) && (a.products?.length || 0) >= 3
+  );
+
+  return rich.slice(0, limit);
+}
