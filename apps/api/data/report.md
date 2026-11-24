@@ -1,6 +1,6 @@
 # Scrape report
 
-Generated 2026-11-24T07:41:52.807Z
+Generated 2026-11-24T15:42:41.818Z
 
 ## Coverage
 
@@ -16,34 +16,34 @@ Generated 2026-11-24T07:41:52.807Z
 | family | articles | share |
 |---|---|---|
 | new (pick-heading) | 87 | 33.7% |
-| legacy (rank heading + amazon button) | 100 | 38.8% |
-| plain (no products) | 71 | 27.5% |
+| legacy (rank heading + amazon button) | 138 | 53.5% |
+| plain (no products) | 33 | 12.8% |
 
-## Products extracted: 1105
+## Products extracted: 1538
 
-Avg 5.9 per product-bearing article.
+Avg 6.8 per product-bearing article.
 
-| field | filled | of 1105 |
+| field | filled | of 1538 |
 |---|---|---|
-| name | 1105 | 100.0% |
-| label (best-for) | 579 | 52.4% |
-| summary | 1100 | 99.5% |
-| description | 1045 | 94.6% |
-| features | 560 | 50.7% |
-| specs (flat) | 226 | 20.5% |
-| specs (table) | 98 | 8.9% |
-| pros | 350 | 31.7% |
-| cons | 507 | 45.9% |
-| bestFor | 336 | 30.4% |
-| drawback | 453 | 41.0% |
-| buyingAdvice | 409 | 37.0% |
-| image | 348 | 31.5% |
-| affiliateUrl | 1059 | 95.8% |
-| ASIN | 1021 | 92.4% |
+| name | 1538 | 100.0% |
+| label (best-for) | 633 | 41.2% |
+| summary | 1505 | 97.9% |
+| description | 1317 | 85.6% |
+| features | 578 | 37.6% |
+| specs (flat) | 266 | 17.3% |
+| specs (table) | 100 | 6.5% |
+| pros | 356 | 23.1% |
+| cons | 514 | 33.4% |
+| bestFor | 352 | 22.9% |
+| drawback | 454 | 29.5% |
+| buyingAdvice | 409 | 26.6% |
+| image | 382 | 24.8% |
+| affiliateUrl | 1538 | 100.0% |
+| ASIN | 1022 | 66.4% |
 
 ## By variant
 
-- legacy: 570
+- legacy: 1003
 - product-card: 515
 - shopping-card: 20
 
@@ -51,9 +51,9 @@ Avg 5.9 per product-bearing article.
 
 | metric | value |
 |---|---|
-| articles with ≥1 product | 187 |
+| articles with ≥1 product | 225 |
 | articles with FAQ | 93 (948 Q/As) |
 | articles with comparison table | 116 |
 | articles with citations | 88 |
 | articles with related links | 248 |
-| total sections (RAG) | 4508 |
+| total sections (RAG) | 4003 |

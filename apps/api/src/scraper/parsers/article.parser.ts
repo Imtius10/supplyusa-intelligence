@@ -19,6 +19,7 @@ import type { AnyNode } from "domhandler";
 
 import { SITE_FALLBACK } from "./site.js";
 import { parseJsonLd, parseMeta, splitLabelAndName } from "./jsonld.parser.js";
+import { resolveProductAffiliate } from "../../ai/utils/affiliate.utils.js";
 import type {
   ScrapeArticle,
   ScrapeComparison,
@@ -563,8 +564,20 @@ export function parseArticle(html: string, url: string, opts: ParseOptions = {})
     if (b.kind === "heading") {
       const isPick = /pick-heading/.test(b.classes);
       const ranked = !isPick ? splitRank(b.text) : null;
+      const isNonProductHeading = (text: string): boolean => {
+        const trimmed = text.trim();
+        if (trimmed.endsWith("?")) return true;
+        if (/^(what|why|how|who|when|where|do|does|can|is|are|will|should)\b/i.test(trimmed)) return true;
+        if (/^(set|choose|consider|determine|check|step|factor|guide|tip|look for|things to|how to|conclusion|summary|buying decision|buying advice|frequently asked)\b/i.test(trimmed)) return true;
+        return false;
+      };
+
       const isCandidate =
-        isPick || (ranked !== null && b.level <= 3 && segmentHasAffiliate(i));
+        isPick ||
+        (ranked !== null &&
+          b.level <= 3 &&
+          !isNonProductHeading(ranked.rest) &&
+          (segmentHasAffiliate(i) || ranked.rank !== null));
 
       if (isCandidate) {
         flushProduct();
@@ -797,6 +810,9 @@ export function parseArticle(html: string, url: string, opts: ParseOptions = {})
     const resolved = opts.resolveName?.(p.asin, p.name) ?? null;
     if (resolved) p.name = resolved;
     p.name = crudeNameFallback(p.name);
+    if (!p.affiliateUrl) {
+      p.affiliateUrl = resolveProductAffiliate(p).url;
+    }
     // Legacy images: prefer the largest wp size.
     if (p.image?.original) p.image.src = p.image.src || p.image.original;
   }
