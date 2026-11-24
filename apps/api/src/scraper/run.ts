@@ -32,20 +32,22 @@ interface Args {
   refresh: boolean;
   pretty: boolean;
   concurrency: number;
+  saveDb: boolean;
 }
 
 function parseArgs(argv: string[]): Args {
-  const args: Args = { refresh: false, pretty: false, concurrency: 4 };
+  const args: Args = { refresh: false, pretty: false, concurrency: 4, saveDb: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--limit") args.limit = Number(argv[++i]);
     else if (a === "--only") args.only = argv[++i];
     else if (a === "--refresh") args.refresh = true;
     else if (a === "--pretty") args.pretty = true;
+    else if (a === "--db" || a === "--save-db") args.saveDb = true;
     else if (a === "--concurrency") args.concurrency = Number(argv[++i]);
     else if (a === "--help" || a === "-h") {
       console.log(
-        "Usage: tsx src/scraper/run.ts [--limit N] [--only SLUG] [--refresh] [--pretty]",
+        "Usage: tsx src/scraper/run.ts [--limit N] [--only SLUG] [--refresh] [--pretty] [--db]",
       );
       process.exit(0);
     }
@@ -255,6 +257,15 @@ async function main(): Promise<void> {
   if (failures.length) {
     console.log(`\n${failures.length} failures:`);
     for (const f of failures.slice(0, 20)) console.log(`  - ${f.slug}: ${f.error}`);
+  }
+
+  /* --- Optional Database Ingestion --- */
+  if (args.saveDb) {
+    console.log("\n================ SYNC TO DATABASE ================");
+    console.log("Ingesting scraped articles and products directly into PostgreSQL...");
+    const { runIngestion } = await import("../rag/ingestion/ingest.js");
+    const res = await runIngestion();
+    console.log(` Successfully indexed ${res.indexedCount} items in PostgreSQL with pgvector in ${res.durationSeconds.toFixed(1)}s!`);
   }
 }
 
