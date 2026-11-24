@@ -160,15 +160,17 @@ export function Header({
               <span>Quiz</span>
             </button>
 
-            {/* Quick Search Capsule */}
+            {/* Quick Search Capsule - Luxury Concierge Style */}
             <button
               type="button"
               onClick={() => onOpenAiChat()}
-              className="hidden md:inline-flex items-center gap-2 rounded-full bg-[#FFFFFF] hover:bg-[#FAF5E9] px-3.5 py-1.5 text-xs text-[#5E5849] border border-[#ECE5D6] hover:border-[#A68A56]/50 transition-all shrink-0 whitespace-nowrap shadow-2xs"
+              className="hidden md:inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#FFFFFF] to-[#FAF6EE] hover:to-[#F4EEDB] px-3.5 py-1.5 text-xs text-[#26231E] border border-[#D8CEBA] hover:border-[#A68A56] transition-all shrink-0 whitespace-nowrap shadow-[0_2px_8px_rgba(166,138,86,0.08)] group"
             >
-              <Search className="h-3.5 w-3.5 text-[#A68A56]" />
-              <span className="text-[11px] tracking-wide text-[#5E5849]">Search</span>
-              <kbd className="hidden xl:inline-block rounded-md bg-[#FAF5E9] px-1.5 py-0.2 text-[9px] font-mono text-[#9A9282] border border-[#ECE5D6]">
+              <div className="flex items-center justify-center h-4 w-4 rounded-full bg-[#FAF5E9] border border-[#D4AF37]/40 text-[#A68A56] group-hover:scale-110 transition-transform">
+                <Search className="h-2.5 w-2.5" />
+              </div>
+              <span className="text-[11px] font-medium tracking-wide text-[#5E5849] group-hover:text-[#26231E]">Search</span>
+              <kbd className="hidden xl:inline-block rounded-md bg-[#F2EBDC] px-1.5 py-0.2 text-[9px] font-mono text-[#8A6D3B] border border-[#DDD3C0]">
                 ⌘K
               </kbd>
             </button>
@@ -208,16 +210,45 @@ export function Header({
               )}
             </button>
 
-            {/* MODERN HYPER-PRESTIGE ASK AI BUTTON */}
+            {/* BESPOKE HAUTE LUXURY ASK AI BUTTON */}
             <button
               type="button"
               onClick={() => onOpenAiChat()}
-              className="group relative inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#26231E] via-[#332E27] to-[#26231E] px-3.5 sm:px-4 py-1.5 text-[#FDFBF6] text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase shadow-[0_2px_12px_rgba(166,138,86,0.22)] border border-[#A68A56]/60 hover:border-[#A68A56] hover:shadow-[0_4px_20px_rgba(166,138,86,0.35)] transition-all duration-300 shrink-0 whitespace-nowrap overflow-hidden"
+              className="group relative inline-flex items-center p-[1.5px] rounded-full bg-gradient-to-r from-[#D4AF37] via-[#FFF2B2] via-[#E2C375] to-[#AA771C] shadow-[0_4px_20px_rgba(166,138,86,0.28)] hover:shadow-[0_6px_28px_rgba(166,138,86,0.45)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-300 shrink-0 whitespace-nowrap overflow-hidden cursor-pointer"
             >
-              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-[#A68A56]/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out" />
-              <Sparkles className="h-3.5 w-3.5 text-[#E5C378] animate-pulse" />
-              <span className="relative z-10">Ask AI</span>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#34d399] animate-pulse" />
+              {/* Internal Obsidian Bevel Container */}
+              <div className="relative flex items-center gap-2 rounded-full bg-gradient-to-r from-[#171512] via-[#24201B] to-[#171512] px-3.5 sm:px-4 py-1.5 text-[#FDFBF6] overflow-hidden">
+                {/* Gold Sheen Ray Animation */}
+                <span className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FFF5C0]/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out" />
+                
+                {/* Bespoke Faceted 8-Point Gold Compass Star Logo */}
+                <div className="relative flex items-center justify-center">
+                  <svg
+                    className="h-4 w-4 text-[#F5DE98] drop-shadow-[0_0_6px_rgba(245,222,152,0.6)] group-hover:rotate-45 transition-transform duration-500"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8L12 0Z" />
+                  </svg>
+                </div>
+
+                <div className="relative flex flex-col items-start leading-none">
+                  <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#FFFBF0] font-sans">
+                    Ask AI
+                  </span>
+                </div>
+
+                {/* Micro Concierge Pill Badge */}
+                <span className="hidden xl:inline-block rounded-full bg-[#A68A56]/25 border border-[#F5DE98]/40 px-1.5 py-0.2 text-[8px] font-semibold tracking-[0.14em] uppercase text-[#F5DE98]">
+                  Concierge
+                </span>
+
+                {/* Radiant Live Pulse Dot */}
+                <span className="relative flex h-2 w-2 items-center justify-center">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75 animate-ping" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+                </span>
+              </div>
             </button>
 
             {/* Mobile Menu Hamburger */}

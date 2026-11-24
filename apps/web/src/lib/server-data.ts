@@ -38,6 +38,33 @@ export function getAllArticles(): Article[] {
   }
 }
 
+export function normalizeCategoryName(cat?: string | null, name = "", articleTitle = ""): string {
+  if (!cat || cat === "Uncategorized" || cat === "General") {
+    const combined = `${name} ${articleTitle}`.toLowerCase();
+    if (/aquarium|fish|pet|cat|dog|flea|collar/i.test(combined)) return "Pet Supplies";
+    if (/desk|chair|office|paper|shredder|monitor|standing/i.test(combined)) return "Office & Work From Home";
+    if (/luggage|travel|bag|carry-on|passport|wallet/i.test(combined)) return "Travel & Luggage";
+    if (/costume|halloween|gift|anniversary|mom/i.test(combined)) return "Gifts";
+    if (/app|browser|extension|software|laptop|tech|headset|charger/i.test(combined)) return "Tech & Gadgets";
+    if (/stress|health|skincare|sleep|pressure|thermometer|aid/i.test(combined)) return "Health & Lifestyle";
+    if (/car|garage|heaters|shelving|tools|saw/i.test(combined)) return "Automotive & Garage";
+    if (/pan|skillet|kitchen|oven|juicer|microwave|bakeware|cook/i.test(combined)) return "Kitchen";
+    return "Home & Garden";
+  }
+  if (cat === "Buying guides") {
+    const combined = `${name} ${articleTitle}`.toLowerCase();
+    if (/aquarium|fish|pet|cat|dog/i.test(combined)) return "Pet Supplies";
+    if (/desk|chair|office/i.test(combined)) return "Office & Work From Home";
+    return "Home & Garden";
+  }
+  if (cat === "Online Shopping") return "Tech & Gadgets";
+  if (cat === "Shopping Tips") return "Health & Lifestyle";
+  if (cat === "Halloween") return "Gifts";
+  if (cat === "Money, Insurance & Financial Tools") return "Office & Work From Home";
+  if (cat === "Kitchen & Dining") return "Kitchen";
+  return cat;
+}
+
 export function getAllProducts(): Product[] {
   if (cachedProducts) return cachedProducts;
 
@@ -62,8 +89,10 @@ export function getAllProducts(): Product[] {
       }
     }
 
-    // Enrich products: every single product now has a verified image
+    // Enrich and normalize products: every single product now has a verified image and clean department
     for (const p of parsedProducts) {
+      p.category = normalizeCategoryName(p.category, p.name, p.articleTitle);
+
       if (!p.image || !p.image.src) {
         const hero =
           (p.articleUrl && articleHeroMap.get(p.articleUrl)) ||
@@ -90,7 +119,7 @@ export function getCategoriesWithCounts(): CategorySummary[] {
   const counts: Record<string, number> = {};
 
   for (const p of products) {
-    const cat = p.category || "General";
+    const cat = p.category || "Home & Garden";
     counts[cat] = (counts[cat] || 0) + 1;
   }
 

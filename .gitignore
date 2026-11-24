@@ -23,3 +23,7 @@ out/
 # IDE
 .vscode/
 .idea/
+
+.pgdata/
+.pgvector/
+/tmp/

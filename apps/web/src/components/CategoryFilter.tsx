@@ -12,6 +12,9 @@ import {
   Car,
   Briefcase,
   Layers,
+  Shirt,
+  Compass,
+  Cpu,
 } from "lucide-react";
 import type { CategorySummary } from "../lib/types";
 
@@ -32,6 +35,9 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   "Pet Supplies": <Dog className="h-3.5 w-3.5" />,
   "Automotive & Garage": <Car className="h-3.5 w-3.5" />,
   "Office & Work From Home": <Briefcase className="h-3.5 w-3.5" />,
+  "Style & Apparel": <Shirt className="h-3.5 w-3.5" />,
+  "Travel & Luggage": <Compass className="h-3.5 w-3.5" />,
+  "Smart Home & Lifestyle": <Cpu className="h-3.5 w-3.5" />,
 };
 
 export function CategoryFilter({
@@ -39,7 +45,8 @@ export function CategoryFilter({
   selectedCategory,
   onSelectCategory,
 }: CategoryFilterProps) {
-  const allCategories = [{ name: "All", count: 1105 }, ...categories];
+  const totalProductCount = categories.reduce((sum, c) => sum + c.count, 0);
+  const allCategories = [{ name: "All", count: totalProductCount }, ...categories];
 
   return (
     <div id="categories" className="py-6 sm:py-8">

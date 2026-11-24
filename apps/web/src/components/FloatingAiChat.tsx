@@ -226,14 +226,34 @@ export function FloatingAiChat({ onCompareProduct }: FloatingAiChatProps) {
               toggleChat();
               setShowGreetingBubble(false);
             }}
-            className="group relative flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#26231E] via-[#332E27] to-[#26231E] py-3 px-5 text-[#FFFDF8] shadow-[0_10px_35px_rgba(38,35,30,0.25),0_0_20px_rgba(166,138,86,0.3)] border border-[#A68A56]/60 hover:border-[#A68A56] hover:scale-105 transition-all duration-300"
+            className="group relative p-[1.5px] rounded-full bg-gradient-to-r from-[#D4AF37] via-[#FFF2B2] via-[#E2C375] to-[#AA771C] shadow-[0_10px_35px_rgba(38,35,30,0.3),0_0_24px_rgba(166,138,86,0.4)] hover:shadow-[0_14px_45px_rgba(38,35,30,0.4),0_0_32px_rgba(212,175,55,0.6)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer overflow-hidden"
             aria-label="Open AI Shopping Assistant"
           >
-            <Sparkles className="h-4 w-4 text-[#E5C378] animate-pulse" />
-            <span className="text-xs font-semibold tracking-[0.14em] uppercase">
-              Ask AI Advisor
-            </span>
-            <span className="h-2 w-2 rounded-full bg-[#34d399] animate-pulse" />
+            <div className="relative flex items-center gap-3 rounded-full bg-gradient-to-r from-[#171512] via-[#24201B] to-[#171512] py-3 px-5 text-[#FFFDF8] overflow-hidden">
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FFF5C0]/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out" />
+              
+              <svg
+                className="h-4 w-4 text-[#F5DE98] drop-shadow-[0_0_8px_rgba(245,222,152,0.7)] group-hover:rotate-45 transition-transform duration-500"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8L12 0Z" />
+              </svg>
+              
+              <div className="flex flex-col items-start leading-none">
+                <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#FFFBF0] font-sans">
+                  Ask AI Advisor
+                </span>
+                <span className="text-[9px] tracking-[0.14em] uppercase text-[#F5DE98]/80 font-serif-heading italic mt-0.5">
+                  Private Concierge
+                </span>
+              </div>
+
+              <span className="relative flex h-2 w-2 items-center justify-center ml-1">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75 animate-ping" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+              </span>
+            </div>
           </button>
         </div>
       )}

@@ -66,31 +66,44 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
               </p>
             </Reveal>
 
-            {/* AI Search Console */}
+            {/* Luxury AI Concierge Search Console */}
             <Reveal delay={0.3}>
               <div className="mt-8 max-w-xl">
-                <form
-                  onSubmit={handleSubmit}
-                  className="group relative flex items-center rounded-xl bg-[#FFFFFF] p-2 border border-[#ECE5D6] shadow-[0_4px_24px_rgba(38,35,30,0.06)] hover:border-[#A68A56]/70 focus-within:border-[#A68A56] focus-within:shadow-[0_8px_32px_rgba(166,138,86,0.12)] transition-all duration-300"
-                >
-                  <div className="flex items-center pl-3.5 pr-2 text-[#A68A56]">
-                    <Sparkles className="h-5 w-5 transition-transform duration-300 group-hover:rotate-12" />
-                  </div>
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Ask anything: 'I need a quiet bedroom air purifier'..."
-                    className="w-full bg-transparent py-2.5 text-xs sm:text-sm text-[#26231E] placeholder:text-[#9A9282] focus:outline-hidden"
-                  />
-                  <button
-                    type="submit"
-                    className="btn-primary shrink-0 rounded-lg py-2.5 px-4 text-[10px] tracking-wider uppercase font-semibold"
+                <div className="group relative p-[1.5px] rounded-2xl bg-gradient-to-r from-[#D4AF37]/40 via-[#F5E296] via-[#D4AF37]/60 to-[#AA771C]/40 shadow-[0_6px_28px_rgba(166,138,86,0.14)] hover:shadow-[0_10px_38px_rgba(166,138,86,0.24)] transition-all duration-300">
+                  <form
+                    onSubmit={handleSubmit}
+                    className="relative flex items-center rounded-[14.5px] bg-[#FFFFFF] p-2 transition-all duration-300"
                   >
-                    <span>Search AI</span>
-                    <ArrowRight className="h-3 w-3" />
-                  </button>
-                </form>
+                    {/* Bespoke Artisan Luxury Emblem */}
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FAF5E9] to-[#F2EBDC] border border-[#D4AF37]/50 shadow-xs mr-2 group-focus-within:border-[#A68A56] transition-colors">
+                      <svg
+                        className="h-5 w-5 text-[#8A6D3B] drop-shadow-[0_1px_2px_rgba(138,109,59,0.2)] group-hover:rotate-45 transition-transform duration-500"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                      >
+                        <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8L12 0Z" />
+                      </svg>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Ask AI Concierge: 'Quiet bedroom air purifier', 'Laptop under $500'..."
+                      className="w-full bg-transparent py-2.5 text-xs sm:text-sm text-[#26231E] placeholder:text-[#9A9282] focus:outline-hidden font-normal"
+                    />
+
+                    {/* Luxury Submit CTA */}
+                    <button
+                      type="submit"
+                      className="group/btn relative shrink-0 overflow-hidden rounded-xl bg-gradient-to-r from-[#26231E] via-[#332E27] to-[#26231E] py-2.5 px-4 sm:px-5 text-[#FDFBF6] text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] uppercase border border-[#A68A56]/60 shadow-[0_2px_8px_rgba(38,35,30,0.2)] hover:border-[#D4AF37] hover:shadow-[0_4px_16px_rgba(166,138,86,0.35)] transition-all duration-300 flex items-center gap-2 cursor-pointer"
+                    >
+                      <span className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FFF5C0]/20 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700 ease-out" />
+                      <span className="relative z-10 text-[#FFFBF0]">Ask AI</span>
+                      <ArrowRight className="relative z-10 h-3 w-3 text-[#F5DE98] group-hover/btn:translate-x-0.5 transition-transform" />
+                    </button>
+                  </form>
+                </div>
 
                 {/* Prompt capsules */}
                 <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
