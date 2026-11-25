@@ -20,11 +20,11 @@ interface HeroSceneProps {
 
 function CameraRig({ viewPreset }: { viewPreset: CameraViewPreset }) {
   const targetPositions: Record<CameraViewPreset, [number, number, number]> = {
-    three_quarter: [1.4, 0.7, 3.4],
-    front: [0, 0.35, 3.8],
-    side: [3.4, 0.3, 0.5],
-    top: [0, 3.6, 0.6],
-    detail: [0.15, -0.1, 2.2],
+    three_quarter: [1.1, 0.7, 5.3],
+    front: [0, 0.35, 5.6],
+    side: [5.2, 0.4, 0.8],
+    top: [0, 5.2, 1.0],
+    detail: [0.3, 0.1, 4.0],
   };
 
   useFrame((state, delta) => {
@@ -58,7 +58,7 @@ export default function HeroScene({
   return (
     <div className="relative h-full w-full">
       <Canvas
-        camera={{ position: [1.4, 0.7, 3.4], fov: 42 }}
+        camera={{ position: [1.1, 0.7, 5.3], fov: 42 }}
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         className="h-full w-full"
@@ -74,16 +74,16 @@ export default function HeroScene({
         {/* Warm Golden Rim / Kicker Light */}
         <directionalLight position={[0, -2, -4]} intensity={0.55} color="#D4B483" />
 
-        {/* 4-Product Balanced Floating Composition */}
+        {/* AI Core + 4 orbiting benchmark products */}
         <HeroProductComposition finish={finish} onHoverProduct={onHoverProduct} />
 
         {/* Seamless Warm Ivory Contact Shadows on Floor Plane */}
         <ContactShadows
-          position={[0, -1.05, 0]}
-          opacity={0.36}
-          scale={7.0}
-          blur={2.6}
-          far={3.5}
+          position={[0, -1.52, 0]}
+          opacity={0.3}
+          scale={9.0}
+          blur={2.8}
+          far={4.0}
           color="#26231E"
         />
 

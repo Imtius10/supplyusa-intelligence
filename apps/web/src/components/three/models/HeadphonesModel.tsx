@@ -45,7 +45,8 @@ export function HeadphonesModel({
 
   useFrame((_, delta) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y -= delta * 0.18;
+      // Slow drift only — the orbit itself supplies the primary motion
+      groupRef.current.rotation.y -= delta * 0.05;
     }
   });
 
@@ -61,7 +62,7 @@ export function HeadphonesModel({
         onPointerOut?.();
       }}
       scale={isHovered ? 1.08 : 1}
-      rotation={[0.3, 0.4, -0.2]}
+      rotation={[0.22, 0.18, -0.12]}
     >
       {/* Headband Arch (Top Half Torus) */}
       <mesh material={materials.metal} position={[0, 0.4, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>

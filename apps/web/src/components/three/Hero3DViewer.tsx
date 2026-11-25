@@ -62,27 +62,27 @@ export function Hero3DViewer() {
             <div className="p-3.5 rounded-2xl bg-white border border-[#ECE5D6] text-left">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#A68A56]">Home</span>
               <p className="text-xs font-medium text-[#26231E] mt-0.5">HEPA Air Purifiers</p>
-              <span className="text-[10px] text-[#9A9282]">455 Tested Guides</span>
+              <span className="text-[10px] text-[#9A9282]">393 Tested Products</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-white border border-[#ECE5D6] text-left">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#A68A56]">Tech</span>
               <p className="text-xs font-medium text-[#26231E] mt-0.5">Studio Headphones</p>
-              <span className="text-[10px] text-[#9A9282]">184 Tested Guides</span>
+              <span className="text-[10px] text-[#9A9282]">184 Tested Products</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-white border border-[#ECE5D6] text-left">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#A68A56]">Kitchen</span>
               <p className="text-xs font-medium text-[#26231E] mt-0.5">Cast Iron Cookware</p>
-              <span className="text-[10px] text-[#9A9282]">142 Tested Guides</span>
+              <span className="text-[10px] text-[#9A9282]">125 Tested Products</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-white border border-[#ECE5D6] text-left">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#A68A56]">Health</span>
               <p className="text-xs font-medium text-[#26231E] mt-0.5">Ultrasonic Vessels</p>
-              <span className="text-[10px] text-[#9A9282]">151 Tested Guides</span>
+              <span className="text-[10px] text-[#9A9282]">183 Tested Products</span>
             </div>
           </div>
 
           <p className="text-xs text-[#5E5849] leading-relaxed max-w-sm">
-            Explore 1,105 independently reviewed benchmark products with measured pros, cons, and lab specifications.
+            Explore 1,274 independently reviewed products across 258 buying guides, with measured pros, cons, and lab specifications.
           </p>
         </div>
       </div>
@@ -115,7 +115,7 @@ export function Hero3DViewer() {
 
         {/* Floating Category Benchmark Badge (Top-Right) */}
         <div className="absolute top-3 right-3 pointer-events-none rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8A6D3B] border border-[#ECE5D6] shadow-[0_2px_8px_rgba(38,35,30,0.04)]">
-          ✦ 4 Category Benchmark Composition
+          ✦ Elena AI Core · 4-Product Orbit
         </div>
 
         {/* 5 Camera View Angles Switcher (Top-Left) */}
@@ -159,7 +159,7 @@ export function Hero3DViewer() {
           ) : (
             <div className="rounded-full bg-white/90 backdrop-blur-md px-4 py-1.5 text-[#5E5849] border border-[#ECE5D6] shadow-[0_2px_8px_rgba(38,35,30,0.04)] text-center text-[10px] font-medium flex items-center justify-center gap-2">
               <span className="text-[#A68A56]">✦</span>
-              <span>Hover over any floating product to inspect category benchmarks</span>
+              <span>Hover the AI core or any orbiting product to inspect its lab benchmark</span>
             </div>
           )}
         </div>
