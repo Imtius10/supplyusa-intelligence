@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Layers } from "lucide-react";
+import { ArrowUpRight, Layers, ChevronDown } from "lucide-react";
 import { Reveal } from "./motion/Reveal";
 
 interface CategoryShowcaseItem {
@@ -105,6 +105,11 @@ interface CategoriesShowcaseProps {
 }
 
 export function CategoriesShowcase({ onSelectCategory }: CategoriesShowcaseProps) {
+  const [showAllDepartments, setShowAllDepartments] = useState(false);
+  const displayedDepartments = showAllDepartments
+    ? FEATURED_DEPARTMENTS
+    : FEATURED_DEPARTMENTS.slice(0, 6);
+
   const handleCategoryClick = (catName: string) => {
     onSelectCategory(catName);
     const target = document.getElementById("products");
@@ -142,18 +147,22 @@ export function CategoriesShowcase({ onSelectCategory }: CategoriesShowcaseProps
           <Reveal delay={0.2}>
             <button
               type="button"
-              onClick={() => handleCategoryClick("All")}
-              className="btn-secondary rounded-full py-2.5 px-6 text-[10px] whitespace-nowrap bg-white hover:bg-[#F2EBDC] border-2 border-[#DDD3C0] hover:border-[#A68A56] font-semibold tracking-[0.14em]"
+              onClick={() => setShowAllDepartments(!showAllDepartments)}
+              className="btn-secondary rounded-full py-2.5 px-6 text-[10px] whitespace-nowrap bg-white hover:bg-[#F2EBDC] border-2 border-[#DDD3C0] hover:border-[#A68A56] font-semibold tracking-[0.14em] cursor-pointer"
             >
-              <span>View All 1,538 Products</span>
-              <ArrowUpRight className="h-3 w-3 text-[#A68A56]" />
+              <span>{showAllDepartments ? "Show 6 Featured" : "View All 12 Departments"}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-[#A68A56] transition-transform duration-300 ${
+                  showAllDepartments ? "rotate-180" : ""
+                }`}
+              />
             </button>
           </Reveal>
         </div>
 
-        {/* Premium Department Grid with High-Contrast Visible Borders */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7">
-          {FEATURED_DEPARTMENTS.map((dept, idx) => (
+        {/* 6 Cards by Default in 3-Column Balanced Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+          {displayedDepartments.map((dept, idx) => (
             <Reveal key={dept.name} delay={idx * 0.03}>
               <div
                 onClick={() => handleCategoryClick(dept.name)}
@@ -203,6 +212,26 @@ export function CategoriesShowcase({ onSelectCategory }: CategoriesShowcaseProps
               </div>
             </Reveal>
           ))}
+        </div>
+
+        {/* View All Departments Toggle Button */}
+        <div className="mt-12 sm:mt-14 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowAllDepartments(!showAllDepartments)}
+            className="group inline-flex items-center gap-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#26231E] text-[#26231E] hover:text-[#FDFBF6] px-8 py-3.5 text-xs font-semibold tracking-[0.16em] uppercase border-2 border-[#DDD3C0] hover:border-[#26231E] shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
+          >
+            <span>
+              {showAllDepartments
+                ? "Show Less (6 Departments)"
+                : "View All 12 Curated Departments"}
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 text-[#A68A56] group-hover:text-[#D4AF37] transition-transform duration-300 ${
+                showAllDepartments ? "rotate-180" : ""
+              }`}
+            />
+          </button>
         </div>
       </div>
     </section>

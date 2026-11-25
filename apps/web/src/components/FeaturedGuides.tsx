@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { BookOpen, Clock, Layers, ArrowUpRight } from "lucide-react";
+import { BookOpen, Clock, Layers, ArrowUpRight, ChevronDown } from "lucide-react";
 import { HallmarkIcon } from "./ui/HallmarkIcon";
 import type { Article } from "../lib/types";
 
@@ -12,6 +12,9 @@ interface FeaturedGuidesProps {
 }
 
 export function FeaturedGuides({ guides, onAskAiGuide }: FeaturedGuidesProps) {
+  const [showAllGuides, setShowAllGuides] = useState(false);
+  const displayedGuides = showAllGuides ? guides : guides.slice(0, 6);
+
   return (
     <section id="guides" className="py-20 sm:py-24 bg-[#F7F2E8] border-t border-[#ECE5D6]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -30,11 +33,34 @@ export function FeaturedGuides({ guides, onAskAiGuide }: FeaturedGuidesProps) {
           </div>
         </div>
 
+        {/* 6 Cards by default in 3-column responsive grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {guides.map((guide, idx) => (
+          {displayedGuides.map((guide, idx) => (
             <GuideCard key={guide.slug || idx} guide={guide} onAskAi={onAskAiGuide} />
           ))}
         </div>
+
+        {/* View All Guides Toggle Button */}
+        {guides.length > 6 && (
+          <div className="mt-12 sm:mt-14 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAllGuides(!showAllGuides)}
+              className="group inline-flex items-center gap-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#26231E] text-[#26231E] hover:text-[#FDFBF6] px-8 py-3.5 text-xs font-semibold tracking-[0.16em] uppercase border-2 border-[#DDD3C0] hover:border-[#26231E] shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
+            >
+              <span>
+                {showAllGuides
+                  ? "Show Less (6 Guides)"
+                  : `View All ${guides.length} Buying Guides`}
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 text-[#A68A56] group-hover:text-[#D4AF37] transition-transform duration-300 ${
+                  showAllGuides ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

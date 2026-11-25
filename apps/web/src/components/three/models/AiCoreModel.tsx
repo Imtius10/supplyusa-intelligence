@@ -13,11 +13,11 @@ interface AiCoreModelProps {
 }
 
 /**
- * Central "Elena" AI shopping core.
+ * Minimal & Aesthetic "Elena" AI Shopping Core.
  *
- * A layered kinetic orb: an emissive heart, a faceted shell, a counter-rotating
- * wireframe lattice and two gyroscopic rings — the visual anchor that the four
- * benchmark products orbit around.
+ * A serene, sculptural emblem: a soft warm golden emissive jewel enveloped
+ * in a frosted translucent shell with a single thin, calm equatorial ring.
+ * Pure luxury aesthetics without chaotic spinning or visual clutter.
  */
 export function AiCoreModel({
   finish = "champagne",
@@ -26,125 +26,80 @@ export function AiCoreModel({
   onPointerOut,
 }: AiCoreModelProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const shellRef = useRef<THREE.Mesh>(null);
-  const latticeRef = useRef<THREE.Mesh>(null);
-  const ringARef = useRef<THREE.Mesh>(null);
-  const ringBRef = useRef<THREE.Mesh>(null);
-  const heartRef = useRef<THREE.Mesh>(null);
-  const pulseRef = useRef(0);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const innerRef = useRef<THREE.Mesh>(null);
 
   const palette = useMemo(() => {
     return {
       champagne: {
-        heart: "#E8C88A",
-        metal: "#D4B483",
-        shell: "#FAF7F0",
-        accent: "#A68A56",
-        lattice: "#C9A468",
+        glow: "#E8C88A",
+        metal: "#D4AF37",
+        shell: "#FAF8F5",
+        ring: "#C9A468",
       },
       obsidian: {
-        heart: "#F2D9A5",
+        glow: "#F2D9A5",
         metal: "#C99A52",
         shell: "#1F1D1A",
-        accent: "#8A6D3B",
-        lattice: "#D4B483",
+        ring: "#8A6D3B",
       },
       silver: {
-        heart: "#EDF0F4",
+        glow: "#EDF0F4",
         metal: "#E0DFDB",
         shell: "#FFFFFF",
-        accent: "#9E9C96",
-        lattice: "#CFCEC9",
+        ring: "#9E9C96",
       },
     }[finish];
   }, [finish]);
 
   const materials = useMemo(() => {
     return {
-      heart: new THREE.MeshStandardMaterial({
+      innerJewel: new THREE.MeshStandardMaterial({
         color: palette.metal,
-        emissive: new THREE.Color(palette.heart),
-        emissiveIntensity: 1.35,
-        roughness: 0.16,
-        metalness: 0.9,
+        emissive: new THREE.Color(palette.glow),
+        emissiveIntensity: 0.8,
+        roughness: 0.2,
+        metalness: 0.85,
       }),
-      shell: new THREE.MeshStandardMaterial({
+      frostedShell: new THREE.MeshStandardMaterial({
         color: palette.shell,
-        roughness: 0.24,
-        metalness: 0.12,
+        roughness: 0.15,
+        metalness: 0.1,
         transparent: true,
-        opacity: 0.34,
-        flatShading: true,
-        side: THREE.DoubleSide,
+        opacity: 0.28,
+        roughnessMap: null,
       }),
-      lattice: new THREE.MeshBasicMaterial({
-        color: palette.lattice,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.55,
-      }),
-      ring: new THREE.MeshStandardMaterial({
-        color: palette.accent,
-        emissive: new THREE.Color(palette.metal),
-        emissiveIntensity: 0.75,
-        roughness: 0.2,
-        metalness: 0.95,
-      }),
-      node: new THREE.MeshStandardMaterial({
-        color: palette.metal,
-        emissive: new THREE.Color(palette.heart),
-        emissiveIntensity: 1.6,
-        roughness: 0.2,
-        metalness: 0.8,
+      fineRing: new THREE.MeshStandardMaterial({
+        color: palette.ring,
+        roughness: 0.25,
+        metalness: 0.9,
       }),
     };
   }, [palette]);
-
-  // Six tiny data nodes riding the outer lattice
-  const nodes = useMemo(() => {
-    return Array.from({ length: 6 }).map((_, i) => {
-      const a = (i / 6) * Math.PI * 2;
-      return [Math.cos(a) * 0.86, Math.sin(a) * 0.86, Math.sin(a * 2) * 0.22] as [
-        number,
-        number,
-        number,
-      ];
-    });
-  }, []);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
 
     if (groupRef.current) {
-      const targetScale = isHovered ? 1.1 : 1;
-      const s = THREE.MathUtils.lerp(groupRef.current.scale.x, targetScale, delta * 6);
+      // Gentle, subtle floating scale on hover
+      const targetScale = isHovered ? 1.08 : 1;
+      const s = THREE.MathUtils.lerp(groupRef.current.scale.x, targetScale, delta * 4);
       groupRef.current.scale.set(s, s, s);
-      groupRef.current.rotation.y += delta * 0.12;
+
+      // Very slow, calm, meditative drift
+      groupRef.current.rotation.y += delta * 0.04;
     }
 
-    if (shellRef.current) shellRef.current.rotation.y -= delta * 0.28;
-    if (latticeRef.current) {
-      latticeRef.current.rotation.y += delta * 0.42;
-      latticeRef.current.rotation.x += delta * 0.14;
+    if (ringRef.current) {
+      // Slow, subtle ring inclination tilt
+      ringRef.current.rotation.z = Math.sin(t * 0.5) * 0.08;
+      ringRef.current.rotation.x = Math.PI / 2.3 + Math.cos(t * 0.4) * 0.05;
     }
 
-    if (ringARef.current) {
-      ringARef.current.rotation.x = t * 0.55;
-      ringARef.current.rotation.y = t * 0.32;
-    }
-    if (ringBRef.current) {
-      ringBRef.current.rotation.x = -t * 0.4;
-      ringBRef.current.rotation.z = t * 0.48;
-    }
-
-    // Gentle breathing pulse on the emissive heart
-    pulseRef.current += delta;
-    const pulse = 1.15 + Math.sin(pulseRef.current * 1.9) * 0.45;
-    if (heartRef.current) {
-      const mat = heartRef.current.material as THREE.MeshStandardMaterial;
-      mat.emissiveIntensity = pulse;
-      const hs = 1 + Math.sin(pulseRef.current * 1.9) * 0.035;
-      heartRef.current.scale.set(hs, hs, hs);
+    if (innerRef.current) {
+      // Calm breathing glow (slow sinusoidal pulse)
+      const mat = innerRef.current.material as THREE.MeshStandardMaterial;
+      mat.emissiveIntensity = 0.75 + Math.sin(t * 1.2) * 0.25;
     }
   });
 
@@ -160,35 +115,20 @@ export function AiCoreModel({
         onPointerOut?.();
       }}
     >
-      {/* Emissive heart */}
-      <mesh ref={heartRef} material={materials.heart}>
-        <icosahedronGeometry args={[0.3, 2]} />
+      {/* Soft warm golden inner jewel */}
+      <mesh ref={innerRef} material={materials.innerJewel}>
+        <sphereGeometry args={[0.26, 32, 32]} />
       </mesh>
 
-      {/* Faceted translucent shell */}
-      <mesh ref={shellRef} material={materials.shell}>
-        <icosahedronGeometry args={[0.5, 1]} />
+      {/* Frosted translucent minimalist outer shell */}
+      <mesh material={materials.frostedShell}>
+        <sphereGeometry args={[0.42, 32, 32]} />
       </mesh>
 
-      {/* Counter-rotating wireframe lattice */}
-      <mesh ref={latticeRef} material={materials.lattice}>
-        <icosahedronGeometry args={[0.64, 1]} />
+      {/* Single fine, minimalist equatorial halo ring */}
+      <mesh ref={ringRef} material={materials.fineRing}>
+        <torusGeometry args={[0.62, 0.006, 12, 96]} />
       </mesh>
-
-      {/* Gyroscopic rings */}
-      <mesh ref={ringARef} material={materials.ring}>
-        <torusGeometry args={[0.78, 0.011, 10, 96]} />
-      </mesh>
-      <mesh ref={ringBRef} material={materials.ring}>
-        <torusGeometry args={[0.88, 0.007, 10, 96]} />
-      </mesh>
-
-      {/* Data nodes travelling the lattice */}
-      {nodes.map((p, i) => (
-        <mesh key={i} position={p} material={materials.node}>
-          <sphereGeometry args={[0.032, 14, 14]} />
-        </mesh>
-      ))}
     </group>
   );
 }

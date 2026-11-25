@@ -115,7 +115,7 @@ export function Hero3DViewer() {
 
         {/* Floating Category Benchmark Badge (Top-Right) */}
         <div className="absolute top-3 right-3 pointer-events-none rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8A6D3B] border border-[#ECE5D6] shadow-[0_2px_8px_rgba(38,35,30,0.04)]">
-          ✦ Elena AI Core · 4-Product Orbit
+          ✦ Elena AI Core · Benchmark Studio
         </div>
 
         {/* 5 Camera View Angles Switcher (Top-Left) */}

@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Search, AlertCircle, X } from "lucide-react";
+import { Search, AlertCircle, X, ChevronDown } from "lucide-react";
 import { HallmarkIcon } from "./ui/HallmarkIcon";
-import { AnnouncementBar } from "./AnnouncementBar";
 import { Header } from "./Header";
 import { Hero } from "./Hero";
 import { BestSellersCarousel } from "./BestSellersCarousel";
@@ -39,6 +38,7 @@ export function HomeClient({
 }: HomeClientProps) {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchFilter, setSearchFilter] = useState("");
+  const [showAllProducts, setShowAllProducts] = useState(false);
   const [comparedProducts, setComparedProducts] = useState<Product[]>([]);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
@@ -96,9 +96,6 @@ export function HomeClient({
       <div className="flex min-h-screen flex-col bg-[#FDFBF6] text-[#5E5849] selection:bg-[#A68A56]/20 selection:text-[#26231E]">
         {/* Luxury Custom Cursor for Desktop */}
         <CustomCursor />
-
-        {/* 1. Announcement Bar with Free Shipping Message */}
-        <AnnouncementBar />
 
         {/* 2. Scroll-Aware Minimal Luxury Header */}
         <Header
@@ -190,29 +187,53 @@ export function HomeClient({
                   </div>
                 </div>
 
-                {/* Cards Grid: Compact Short Cards that Expand on Hover */}
+                {/* Cards Grid: 6 Balanced Cards by default with View All toggle */}
                 {filteredProducts.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 items-start">
-                    {filteredProducts.slice(0, 32).map((product) => {
-                      const key = product.asin || product.name;
-                      const isCompared = comparedProducts.some(
-                        (p) => (p.asin || p.name) === key
-                      );
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
+                      {(showAllProducts ? filteredProducts : filteredProducts.slice(0, 6)).map((product) => {
+                        const key = product.asin || product.name;
+                        const isCompared = comparedProducts.some(
+                          (p) => (p.asin || p.name) === key
+                        );
 
-                      return (
-                        <ProductCard
-                          key={key}
-                          product={product}
-                          isCompared={isCompared}
-                          onToggleCompare={handleToggleCompare}
-                          onAskAi={(p) =>
-                            handleOpenAi(`Tell me about the pros and cons of ${p.name}`)
-                          }
-                          onQuickView={(p) => setQuickViewProduct(p)}
-                        />
-                      );
-                    })}
-                  </div>
+                        return (
+                          <ProductCard
+                            key={key}
+                            product={product}
+                            isCompared={isCompared}
+                            onToggleCompare={handleToggleCompare}
+                            onAskAi={(p) =>
+                              handleOpenAi(`Tell me about the pros and cons of ${p.name}`)
+                            }
+                            onQuickView={(p) => setQuickViewProduct(p)}
+                          />
+                        );
+                      })}
+                    </div>
+
+                    {/* View All Products Toggle Button */}
+                    {filteredProducts.length > 6 && (
+                      <div className="mt-12 sm:mt-14 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() => setShowAllProducts(!showAllProducts)}
+                          className="group inline-flex items-center gap-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#26231E] text-[#26231E] hover:text-[#FDFBF6] px-8 py-3.5 text-xs font-semibold tracking-[0.16em] uppercase border-2 border-[#DDD3C0] hover:border-[#26231E] shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
+                        >
+                          <span>
+                            {showAllProducts
+                              ? "Show Less (6 Items)"
+                              : `View All ${filteredProducts.length} Products`}
+                          </span>
+                          <ChevronDown
+                            className={`h-4 w-4 text-[#A68A56] group-hover:text-[#D4AF37] transition-transform duration-300 ${
+                              showAllProducts ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <div className="flex flex-col items-center justify-center p-16 rounded-2xl border border-[#ECE5D6] bg-[#FFFFFF] text-center shadow-xs">
                     <AlertCircle className="h-8 w-8 text-[#A68A56] mb-3" />
