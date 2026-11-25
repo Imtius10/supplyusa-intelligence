@@ -10,39 +10,26 @@ import {
 } from "./HeroProductComposition";
 
 export type ProductFinish = "champagne" | "obsidian" | "silver";
-export type CameraViewPreset = "three_quarter" | "front" | "side" | "top" | "detail";
 
 interface HeroSceneProps {
   finish?: ProductFinish;
-  viewPreset?: CameraViewPreset;
   onHoverProduct?: (product: HighlightedProduct | null) => void;
 }
 
-function CameraRig({ viewPreset }: { viewPreset: CameraViewPreset }) {
-  const targetPositions: Record<CameraViewPreset, [number, number, number]> = {
-    three_quarter: [1.1, 0.7, 5.3],
-    front: [0, 0.35, 5.6],
-    side: [5.2, 0.4, 0.8],
-    top: [0, 5.2, 1.0],
-    detail: [0.3, 0.1, 4.0],
-  };
-
+function CameraRig() {
   useFrame((state, delta) => {
-    const [tx, ty, tz] = targetPositions[viewPreset];
+    // Gentle, subtle camera parallax following cursor
+    const targetX = state.pointer.x * 0.35;
+    const targetY = 0.25 + state.pointer.y * 0.25;
     state.camera.position.x = THREE.MathUtils.lerp(
       state.camera.position.x,
-      tx,
-      delta * 2.8
+      targetX,
+      delta * 2.5
     );
     state.camera.position.y = THREE.MathUtils.lerp(
       state.camera.position.y,
-      ty,
-      delta * 2.8
-    );
-    state.camera.position.z = THREE.MathUtils.lerp(
-      state.camera.position.z,
-      tz,
-      delta * 2.8
+      targetY,
+      delta * 2.5
     );
     state.camera.lookAt(0, 0.05, 0);
   });
@@ -52,41 +39,41 @@ function CameraRig({ viewPreset }: { viewPreset: CameraViewPreset }) {
 
 export default function HeroScene({
   finish = "champagne",
-  viewPreset = "three_quarter",
   onHoverProduct,
 }: HeroSceneProps) {
   return (
     <div className="relative h-full w-full">
       <Canvas
-        camera={{ position: [1.1, 0.7, 5.3], fov: 42 }}
+        camera={{ position: [0, 0.25, 4.2], fov: 38 }}
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         className="h-full w-full"
       >
-        <CameraRig viewPreset={viewPreset} />
+        <CameraRig />
 
-        {/* Soft Multi-Angle Studio Lighting */}
-        <ambientLight intensity={1.1} />
+        {/* Soft Studio Lighting */}
+        <ambientLight intensity={1.2} />
         {/* Key Softbox Light */}
         <directionalLight position={[4, 7, 5]} intensity={1.65} color="#FFFDF8" castShadow />
         {/* Secondary Fill Light */}
         <directionalLight position={[-5, 3, -2]} intensity={0.85} color="#FAF5E9" />
         {/* Warm Golden Rim / Kicker Light */}
-        <directionalLight position={[0, -2, -4]} intensity={0.55} color="#D4B483" />
+        <directionalLight position={[0, -2, -4]} intensity={0.65} color="#D4B483" />
 
-        {/* AI Core + 4 orbiting benchmark products */}
+        {/* Minimalist Elena Advisory Jewel Centerpiece */}
         <HeroProductComposition finish={finish} onHoverProduct={onHoverProduct} />
 
         {/* Seamless Warm Ivory Contact Shadows on Floor Plane */}
         <ContactShadows
-          position={[0, -1.52, 0]}
+          position={[0, -1.25, 0]}
           opacity={0.3}
-          scale={9.0}
-          blur={2.8}
-          far={4.0}
+          scale={7.0}
+          blur={2.4}
+          far={3.5}
           color="#26231E"
         />
 
+        {/* Clean Studio Environment */}
         <Environment preset="studio" />
       </Canvas>
     </div>

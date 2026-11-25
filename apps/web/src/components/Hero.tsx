@@ -43,8 +43,7 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
             <Reveal>
               <div className="inline-flex items-center gap-2 rounded-full bg-[#FAF5E9] px-4 py-1.5 text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8A6D3B] border border-[#ECE5D6] shadow-[0_1px_4px_rgba(38,35,30,0.03)] mb-6">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#A68A56] animate-pulse" />
-                <span>Independent Consumer Research & AI Advisor</span>
-                <span className="text-[#A68A56]/60">✦</span>
+                <span>Independent Consumer Research & Editorial Advisory</span>
               </div>
             </Reveal>
 
@@ -61,8 +60,8 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
             <Reveal delay={0.2}>
               <p className="mt-6 max-w-xl text-base sm:text-lg text-[#5E5849] leading-[1.75] font-light">
                 Grounded in <strong className="font-medium text-[#26231E]">258 verified editorial guides</strong> and{" "}
-                <strong className="font-medium text-[#26231E]">1,105 tested products</strong>. Ask in plain English,
-                compare specifications side-by-side, and choose with zero advertising noise or hallucinated claims.
+                <strong className="font-medium text-[#26231E]">1,532 tested products</strong>. Ask Elena in plain English,
+                compare specifications side-by-side, and choose with zero advertising noise or unsubstantiated claims.
               </p>
             </Reveal>
 
@@ -73,7 +72,7 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
                   onSubmit={handleSubmit}
                   className="group relative flex items-center w-full rounded-full bg-[#FFFFFF] border-2 border-[#D8CEBA] hover:border-[#A68A56] focus-within:border-[#A68A56] focus-within:ring-4 focus-within:ring-[#A68A56]/10 shadow-[0_4px_24px_rgba(38,35,30,0.06)] p-1.5 transition-all duration-300"
                 >
-                  <div className="flex items-center justify-center pl-4 pr-3 text-[#A68A56] shrink-0">
+                  <div className="flex items-center justify-center pl-4 pr-2 text-[#A68A56] shrink-0">
                     <Search className="h-4 w-4" />
                   </div>
 
@@ -81,16 +80,17 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Ask anything: 'quiet bedroom air purifier', 'laptop under $500'..."
+                    placeholder="Ask Elena: 'quiet bedroom air purifier', 'laptop under $500'..."
                     className="w-full bg-transparent py-2.5 text-xs sm:text-sm text-[#26231E] placeholder:text-[#9A9282] focus:outline-hidden font-light min-w-0 pr-3"
                   />
 
                   {/* Refined Luxury Pill Submit Button */}
                   <button
                     type="submit"
-                    className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#26231E] hover:bg-[#1A1815] text-[#FDFBF6] px-5 sm:px-6 py-2.5 text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-200 border border-[#26231E] hover:border-[#A68A56] shadow-sm cursor-pointer whitespace-nowrap"
+                    className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#1F1C18] hover:bg-[#2C2720] text-[#FFFDF8] px-4 sm:px-6 py-2.5 text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-200 border border-[#A68A56]/40 hover:border-[#D4AF37] shadow-[0_2px_8px_rgba(31,28,24,0.15)] cursor-pointer whitespace-nowrap active:scale-95"
                   >
-                    <span>Ask AI</span>
+                    <span className="hidden sm:inline">Ask Elena for Advice</span>
+                    <span className="sm:hidden">Ask Elena</span>
                     <ArrowRight className="h-3.5 w-3.5 text-[#D4AF37]" />
                   </button>
                 </form>
@@ -105,9 +105,9 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
                       key={idx}
                       type="button"
                       onClick={() => onSearchAi(item.query)}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#FAF5E9] hover:bg-[#F0E8D5] px-3 py-1 text-[11px] text-[#5E5849] hover:text-[#26231E] border border-[#ECE5D6] transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF5E9] hover:bg-[#F0E8D5] px-3 py-1 text-[11px] text-[#5E5849] hover:text-[#26231E] border border-[#ECE5D6] transition-colors"
                     >
-                      <span className="text-[9px] text-[#A68A56]">✦</span>
+                      <span className="h-1 w-1 rounded-full bg-[#A68A56]" />
                       <span>{item.label}</span>
                     </button>
                   ))}
@@ -154,7 +154,7 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
               <span className="mt-1 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#8A6D3B]">
                 Grounded Claims
               </span>
-              <span className="text-[11px] text-[#9A9282]">Zero AI hallucinations</span>
+              <span className="text-[11px] text-[#9A9282]">Zero marketing bias or fake claims</span>
             </div>
 
             <div className="flex flex-col items-center justify-center p-3 text-center">

@@ -255,7 +255,7 @@ export function ProductCard({
               <ExternalLink className="h-3.5 w-3.5 text-[#A68A56]" />
             </a>
 
-            {/* Ask AI */}
+            {/* Ask Elena */}
             {onAskAi && (
               <button
                 type="button"
@@ -263,7 +263,7 @@ export function ProductCard({
                   e.stopPropagation();
                   onAskAi(product);
                 }}
-                title="Ask AI about this product"
+                title="Ask Elena about this product"
                 className="p-2 rounded-lg bg-[#FFFFFF] hover:bg-[#ECE5D6] text-[#26231E] border border-[#ECE5D6] transition-colors"
               >
                 <HallmarkIcon className="h-3.5 w-3.5 text-[#A68A56]" />

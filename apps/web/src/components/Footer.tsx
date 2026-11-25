@@ -17,13 +17,13 @@ export function Footer() {
                 USA
               </span>
               <span className="ml-2 rounded-sm bg-[#FFFFFF] px-2 py-0.5 text-[9px] font-sans font-semibold tracking-[0.16em] uppercase text-[#A68A56] border border-[#ECE5D6]">
-                AI Grounded
+                Editorial Grounded
               </span>
             </div>
 
             <p className="max-w-md text-[#5E5849] leading-[1.7] text-xs">
               SupplyUSA is an independent consumer research publisher and intelligent shopping
-              advisor. We do not sell products directly. Our AI assistant and editorial
+              advisory. We do not sell products directly. Elena, our personal advisor, and our editorial
               guides help visitors discover, compare, and choose products through 100% verified,
               tested editorial data without promotional bias or invented specifications.
             </p>
@@ -74,15 +74,15 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* AI Tools & Transparency */}
+          {/* Advisory Tools & Transparency */}
           <div className="space-y-4">
             <h4 className="label-boutique text-[10px]">
-              AI Tools & Data
+              Advisory Tools & Data
             </h4>
             <ul className="space-y-2.5">
               <li>
                 <a href="#recommender" className="text-[#5E5849] hover:text-[#A68A56] transition-colors">
-                  AI Product Matcher
+                  Product Matcher
                 </a>
               </li>
               <li>
@@ -108,7 +108,7 @@ export function Footer() {
             may earn an affiliate commission at no additional cost to you.
           </p>
           <p>
-            © {new Date().getFullYear()} SupplyUSA. All rights reserved. Designed in Refined Ivory & Linen with Next.js and AI Grounded Architecture.
+            © {new Date().getFullYear()} SupplyUSA. All rights reserved. Designed in Refined Ivory & Linen with Next.js & Grounded Advisory Architecture.
           </p>
         </div>
       </div>

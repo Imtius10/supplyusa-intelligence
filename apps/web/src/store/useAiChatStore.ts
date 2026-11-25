@@ -22,7 +22,7 @@ interface AiChatStore {
 const INITIAL_MESSAGE: ChatMessage = {
   role: "assistant",
   content:
-    "Hello and welcome to SupplyUSA. I'm Elena, your personal shopping advisor. I have direct access to our testing lab's evaluations across 1,105 curated products. What can I help you find or compare today?",
+    "Hello and welcome to SupplyUSA. I'm Elena, your personal shopping advisor. I have direct access to our testing lab's evaluations across 1,532 curated products and editorial guides. What can I help you find or compare today?",
   suggestedReplies: [],
 };
 

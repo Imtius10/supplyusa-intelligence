@@ -98,7 +98,7 @@ export function AiRecommenderCard({
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF5E9] px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#ECE5D6] mb-3">
                 <HallmarkIcon className="h-3 w-3 text-[#A68A56]" />
-                <span>Curated AI Intelligence</span>
+                <span>Curated Laboratory Guidance</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#26231E] font-serif-heading">
                 Smart Product Matcher
@@ -117,7 +117,7 @@ export function AiRecommenderCard({
               }
               className="btn-secondary rounded-lg"
             >
-              <span>Refine with AI Advisor</span>
+              <span>Ask Elena for Advice</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#A68A56]" />
             </button>
           </div>
@@ -293,7 +293,7 @@ function RecommenderPickCard({
                 onAskAi();
               }}
               className="p-2 rounded-lg bg-[#FFFFFF] hover:bg-[#ECE5D6] text-[#26231E] border border-[#ECE5D6] transition-colors"
-              title="Ask AI"
+              title="Ask Elena for Advice"
             >
               <HallmarkIcon className="h-3.5 w-3.5 text-[#A68A56]" />
             </button>

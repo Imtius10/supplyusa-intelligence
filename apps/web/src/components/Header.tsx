@@ -130,7 +130,7 @@ export function Header({
                 href="#recommender"
                 className="hover:text-[#A68A56] transition-colors py-1 whitespace-nowrap shrink-0"
               >
-                AI Recommender
+                Recommendations
               </a>
               <a
                 href="#products"
@@ -238,7 +238,7 @@ export function Header({
               onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-xs font-semibold tracking-[0.16em] uppercase text-[#26231E] hover:bg-[#FAF5E9]"
             >
-              AI Recommender
+              Recommendations
             </a>
             <a
               href="#products"
@@ -263,7 +263,7 @@ export function Header({
               className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] hover:bg-[#FAF5E9] text-left"
             >
               <span className="flex items-center gap-2">
-                <HelpCircle className="h-4 w-4" /> AI Shopping Quiz
+                <HelpCircle className="h-4 w-4" /> Shopping Match Quiz
               </span>
               <span>→</span>
             </button>

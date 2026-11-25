@@ -37,7 +37,7 @@ export function AiAssistantModal({
     {
       role: "assistant",
       content:
-        "Hello! I am your SupplyUSA AI Shopping Advisor. I can help you find, compare, and choose products grounded strictly in our 258 verified editorial tests and real laboratory reviews. What are you looking to buy today?",
+        "Hello! I am Elena, your personal shopping advisor. I can help you find, compare, and choose products grounded strictly in our 258 verified editorial tests and real laboratory reviews. What are you looking to buy today?",
       suggestedReplies: [],
     },
   ]);
@@ -114,7 +114,7 @@ export function AiAssistantModal({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-light font-serif-heading text-[#26231E]">
-                  SupplyUSA AI Shopping Advisor
+                  SupplyUSA · Elena's Shopping Advisory
                 </h2>
                 <span className="rounded-full bg-white px-2.5 py-0.5 text-[9px] font-sans font-semibold text-[#8A6D3B] border border-[#ECE5D6]">
                   Grounded Data
@@ -122,7 +122,7 @@ export function AiAssistantModal({
                 <span className="h-1.5 w-1.5 rounded-full bg-[#34d399] animate-pulse" />
               </div>
               <p className="text-[11px] text-[#9A9282]">
-                Anti-hallucination engine · Grounded in 1,105 tested products
+                Editorial guidance engine · Grounded in 1,532 tested products & guides
               </p>
             </div>
           </div>

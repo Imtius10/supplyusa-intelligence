@@ -74,7 +74,7 @@ export function FloatingAiChat({ onCompareProduct }: FloatingAiChatProps) {
                   <span className="h-1.5 w-1.5 rounded-full bg-[#34d399] animate-pulse" />
                 </div>
                 <p className="text-[10px] text-[#8A6D3B] uppercase tracking-wider font-semibold">
-                  1,105 Lab Tests · Grounded AI
+                  1,532 Lab Tests · Verified Guidance
                 </p>
               </div>
             </div>
@@ -204,7 +204,7 @@ export function FloatingAiChat({ onCompareProduct }: FloatingAiChatProps) {
             <div className="relative flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md py-2 px-4 shadow-[0_8px_30px_rgba(38,35,30,0.1)] border border-[#ECE5D6] animate-float text-xs text-[#26231E]">
               <span className="h-2 w-2 rounded-full bg-[#34d399] animate-pulse" />
               <span className="text-[11px] font-medium text-[#5E5849]">
-                ✦ Grounded in 1,105 lab tests · <strong className="text-[#26231E]">Ask AI Advisor</strong>
+                ✦ Grounded in 1,532 lab tests · <strong className="text-[#26231E]">Ask Elena for Advice</strong>
               </span>
               <button
                 type="button"
@@ -227,7 +227,7 @@ export function FloatingAiChat({ onCompareProduct }: FloatingAiChatProps) {
               setShowGreetingBubble(false);
             }}
             className="group relative p-[1.5px] rounded-full bg-gradient-to-r from-[#D4AF37] via-[#FFF2B2] via-[#E2C375] to-[#AA771C] shadow-[0_10px_35px_rgba(38,35,30,0.3),0_0_24px_rgba(166,138,86,0.4)] hover:shadow-[0_14px_45px_rgba(38,35,30,0.4),0_0_32px_rgba(212,175,55,0.6)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer overflow-hidden"
-            aria-label="Open AI Shopping Assistant"
+            aria-label="Ask Elena for Advice"
           >
             <div className="relative flex items-center gap-3 rounded-full bg-gradient-to-r from-[#171512] via-[#24201B] to-[#171512] py-3 px-5 text-[#FFFDF8] overflow-hidden">
               <span className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FFF5C0]/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out" />
@@ -242,7 +242,7 @@ export function FloatingAiChat({ onCompareProduct }: FloatingAiChatProps) {
               
               <div className="flex flex-col items-start leading-none">
                 <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#FFFBF0] font-sans">
-                  Ask AI Advisor
+                  Ask Elena for Advice
                 </span>
                 <span className="text-[9px] tracking-[0.14em] uppercase text-[#F5DE98]/80 font-serif-heading italic mt-0.5">
                   Private Concierge

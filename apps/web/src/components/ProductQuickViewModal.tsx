@@ -175,7 +175,7 @@ export function ProductQuickViewModal({
                 className="w-full sm:w-auto p-3 rounded-xl bg-white hover:bg-[#FAF5E9] text-[#26231E] border border-[#ECE5D6] transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
               >
                 <HallmarkIcon className="h-3.5 w-3.5 text-[#A68A56]" />
-                <span>Ask AI</span>
+                <span>Ask Elena</span>
               </button>
             </div>
           </div>

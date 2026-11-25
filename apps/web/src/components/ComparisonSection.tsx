@@ -129,7 +129,7 @@ export function ComparisonSection({
                     className="btn-secondary py-2 text-[10px]"
                   >
                     <HallmarkIcon className="h-3.5 w-3.5 text-[#A68A56]" />
-                    <span>AI Comparative Verdict</span>
+                    <span>Elena's Comparative Verdict</span>
                   </button>
                 )}
 

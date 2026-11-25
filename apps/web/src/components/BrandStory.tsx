@@ -39,8 +39,8 @@ export function BrandStory() {
 
             <Reveal delay={0.3}>
               <p className="mt-4 text-sm sm:text-base text-[#5E5849] leading-[1.75] font-light">
-                Our AI Shopping Advisor is grounded directly in our laboratory data and 258 verified
-                consumer reviews. It does not hallucinate fictional specifications or prioritize paid
+                Elena, our personal shopping advisor, is grounded directly in our laboratory data and 258 verified
+                consumer reviews. She does not formulate fictional specifications or prioritize paid
                 partnerships. You receive unbiased, transparent recommendations designed to last.
               </p>
             </Reveal>

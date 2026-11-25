@@ -18,7 +18,6 @@ import { ProductQuickViewModal } from "./ProductQuickViewModal";
 import { AiShoppingQuizModal } from "./AiShoppingQuizModal";
 import { FloatingAiChat } from "./FloatingAiChat";
 import { Footer } from "./Footer";
-import { CustomCursor } from "./motion/CustomCursor";
 import { SmoothScroll } from "./motion/SmoothScroll";
 import { useAiChatStore } from "../store/useAiChatStore";
 import type { Product, Article, CategorySummary } from "../lib/types";
@@ -94,9 +93,6 @@ export function HomeClient({
   return (
     <SmoothScroll>
       <div className="flex min-h-screen flex-col bg-[#FDFBF6] text-[#5E5849] selection:bg-[#A68A56]/20 selection:text-[#26231E]">
-        {/* Luxury Custom Cursor for Desktop */}
-        <CustomCursor />
-
         {/* 2. Scroll-Aware Minimal Luxury Header */}
         <Header
           comparedCount={comparedProducts.length}

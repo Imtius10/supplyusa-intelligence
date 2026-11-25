@@ -1,5 +1,5 @@
 # ✦ SUPPLYUSA
-### Luxury Editorial E-Commerce & Grounded AI Shopping Concierge
+### Luxury Editorial E-Commerce & Grounded Personal Shopping Advisory (Elena)
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.3.0-blue?style=for-the-badge&logo=react)](https://react.dev/)
@@ -9,7 +9,7 @@
 [![Ollama](https://img.shields.io/badge/Ollama-Qwen%202.5%203B-white?style=for-the-badge&logo=ollama)](https://ollama.ai/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict%20Mode-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 
-An enterprise-grade redesign of **SupplyUSA**, combining a boutique luxury aesthetic (Warm Linen `#FAF5E9`, Muted Gold `#A68A56`, Obsidian `#26231E`), an interactive **React Three Fiber 3D kinetic product studio**, and a local **Retrieval-Augmented Generation (RAG)** shopping concierge (*Elena*). Grounded in **258 verified editorial guides** and **1,532 indexed catalog documents** across 12 consumer departments.
+An enterprise-grade redesign of **SupplyUSA**, combining a boutique luxury aesthetic (Warm Linen `#FAF5E9`, Muted Gold `#A68A56`, Obsidian `#26231E`), an uncluttered **React Three Fiber 3D sculptural kinetic centerpiece**, and an independent **editorial shopping advisory (*Elena*)**. Grounded strictly in **258 verified editorial guides** and **1,532 indexed catalog documents** across 12 consumer departments.
 
 ---
 
@@ -27,14 +27,14 @@ An enterprise-grade redesign of **SupplyUSA**, combining a boutique luxury aesth
 
 ## ✦ Key Highlights & Innovations
 
-* **Bespoke Luxury Visual Language**: Custom 8-point geometric horological hallmark stars (`HallmarkIcon`) replacing generic cartoon emoji sparkles (`✨`), ivory-linen palettes, and high-contrast visible borders across all 12 departments.
+* **Bespoke Luxury Visual Language**: Custom 8-point geometric horological hallmark stars (`HallmarkIcon`) replacing generic cartoon emoji sparkles (`✨`), ivory-linen palettes, and clean, high-contrast visible borders across all 12 departments.
+* **Elena Personal Shopping Advisory**: Grounded personal shopping advisor (*"Ask Elena for Advice"*) with zero generic AI buzzwords or hallucinated specifications, synthesizing verified laboratory pros, cons, and direct affiliate links.
+* **Balanced 6-Card Grid with View All Toggle**: Main Catalog, Curated Departments, and Featured Buying Guides all display 6 cards by default in a balanced 3-column layout, with smooth 1-click "View All / Show Less" luxury toggles.
+* **Minimalist & Aesthetic 3D Centerpiece**: A serene, sculptural Elena advisory jewel in brushed champagne gold and porcelain with sinusoidal breathing, mouse parallax, and soft warm contact shadows (completely removed camera view switcher boxes and cluttered orbiting items).
 * **Auto-Moving Horizontal Department Carousel**: Continuous silky marquee gliding across all departments with native mouse wheel horizontal scrolling, click-and-drag panning, and 1-click header expansion into a full horizontal showcase.
-* **0.5-Second Intentional Hover Delay**: Cards and carousel auto-advance pauses trigger only after a deliberate 500ms hover, preventing accidental flickers and jitter when moving the mouse across grids.
-* **Interactive 3D Benchmark Studio**: A real-time 3D kinetic composition featuring 4 physical benchmark categories (HEPA Air Purifier, Studio Headphones, Cast Iron Skillet, and Ceramic Flacon) with dynamic PBR material finishes, 5 camera presets, and mouse-parallax physics.
-* **Grounded AI Concierge (Elena)**: Powered by **LangChain + Ollama Qwen 3B + PostgreSQL pgvector**, synthesizing verified lab test pros and trade-offs rather than generic marketing fluff.
+* **0.5-Second Intentional Hover Delay**: Cards smoothly lengthen to reveal micro-specs, advantages, and quick buy buttons only after a deliberate 500ms hover, preventing accidental grid jumping.
 * **Multi-Turn Context Resolution**: Solves complex conversational follow-ups (*"suggest some"*, *"how loud is it?"*, *"what about under $500"*) by dynamically rewriting queries with previous intent memory.
-* **Guaranteed In-Chat Product Cards**: Recommendations are coupled with interactive cards featuring verified specs, lab strengths, limitations, and Amazon affiliate action buttons.
-* **Amazon Affiliate Monetization**: Every product link and generic fallback includes tag `supplyusa0b-20`.
+* **Guaranteed In-Chat Product Cards**: Recommendations are coupled with interactive cards featuring verified specs, lab strengths, limitations, and Amazon affiliate action buttons (`supplyusa0b-20`).
 
 ---
 
@@ -87,11 +87,19 @@ CREATE INDEX documents_tsv_idx ON public.documents USING gin (tsv);
 ```
 
 ### 3. Inspecting the Database
-Inspect your live database records, document counts, and affiliate links in real-time:
+Inspect your live database records, document counts, and affiliate links in real-time using either the automated CLI inspector or direct `psql`:
+
 ```bash
+# 1. Automated CLI inspection report
 pnpm db:inspect
+
+# 2. Or query directly with psql on port 5433:
+psql -p 5433 -d supplyusa -c "SELECT doc_type, COUNT(*) FROM documents GROUP BY doc_type;"
+
+# 3. View sample products with extracted specs and affiliate URLs:
+psql -p 5433 -d supplyusa -c "SELECT id, title, category, metadata->>'price' as price, metadata->>'affiliateUrl' as link FROM documents WHERE doc_type='product' LIMIT 5;"
 ```
-**Console Output:**
+**CLI Inspection Output:**
 ```text
 ==================================================
   SUPPLYUSA POSTGRESQL & PGVECTOR INSPECTION TOOL 
@@ -102,6 +110,7 @@ pnpm db:inspect
 ├─────────┼───────────┼───────┤
 │ 0       │ 'product' │ 1274  │
 │ 1       │ 'article' │ 258   │
+│ 2       │ (total)   │ 1532  │
 └─────────┴───────────┴───────┘
 Total Indexed Records in PostgreSQL: 1532
 

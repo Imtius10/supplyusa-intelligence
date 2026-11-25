@@ -62,7 +62,7 @@ export function AiShoppingQuizModal({
             </div>
             <div>
               <h3 className="text-xl font-bold font-serif-heading text-[#2B2823]">
-                AI Shopping Match Quiz
+                Shopping Match Quiz
               </h3>
               <p className="text-xs text-[#7A7466]">
                 Answer 3 quick questions to receive personalized, verified product picks
