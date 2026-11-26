@@ -7,12 +7,12 @@ import {
 } from "./product-evidence";
 
 test("replaces stale vector product metadata with a matching source record", () => {
-  const sourceProduct = {
+  const sourceProduct: { asin?: string; name: string; specs?: Record<string, string> } = {
     asin: "B0CTPCTW66",
     name: "Dell Inspiron 15 – Best for Work & Study",
     specs: { Processor: "Intel Core i5-1235U" },
   };
-  const staleVectorProduct = {
+  const staleVectorProduct: { asin?: string; name: string; specs?: Record<string, string> } = {
     asin: "b0ctpctw66",
     name: "Dell Inspiron 15 Laptop",
     specs: { Price: "$469" },

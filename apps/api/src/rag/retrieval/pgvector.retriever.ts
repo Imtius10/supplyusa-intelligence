@@ -139,7 +139,7 @@ export class PgVectorRetriever {
         if (!sourceProduct) continue;
         const prod = {
           ...sourceProduct,
-          category: sourceProduct.category || row.category || null,
+          category: (sourceProduct as ScrapeProduct & { category?: string | null }).category || row.category || null,
         };
 
         // Strict relevance gate
@@ -192,7 +192,7 @@ export class PgVectorRetriever {
             if (!sourceProduct) continue;
             const prod = {
               ...sourceProduct,
-              category: sourceProduct.category || row.category || null,
+              category: (sourceProduct as ScrapeProduct & { category?: string | null }).category || row.category || null,
             };
             if (detectedBudget && prod.specs?.["Price"]) {
               const priceNum = parseFloat(prod.specs["Price"].replace(/[^0-9.]/g, ""));

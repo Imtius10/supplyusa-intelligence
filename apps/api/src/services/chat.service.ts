@@ -517,8 +517,8 @@ async function generateSuggestedReplies(
         item.trim().length > 5 &&
         item.trim().length <= 120 &&
         !/(?:https?:\/\/|www\.|amazon\.com)/i.test(item) &&
-        (item.match(/\d[\d,]*(?:\.\d+)?/g) || []).every((number) =>
-          (query.match(/\d[\d,]*(?:\.\d+)?/g) || []).includes(number)
+        (item.match(/\d[\d,]*(?:\.\d+)?/g) ?? ([] as string[])).every((number) =>
+          (query.match(/\d[\d,]*(?:\.\d+)?/g) ?? ([] as string[])).includes(number)
         )
     )
     .map((item) => item.trim())
@@ -969,9 +969,9 @@ export class ChatService {
       .slice(0, lastUserIndex)
       .filter((message) => message.role !== "system")
       .slice(-6);
-    const previousAssistantMessage = messages
-      .slice(0, lastUserIndex)
-      .findLast((message) => message.role === "assistant")?.content;
+    const previousAssistantMessage = [...messages.slice(0, lastUserIndex)]
+      .reverse()
+      .find((message) => message.role === "assistant")?.content;
     const builtSearchQuery = this.resolveSearchQuery(userQuery, searchContext);
     const preferenceReplacementQuery = buildPreferenceReplacementQuery(
       builtSearchQuery,
@@ -986,9 +986,9 @@ export class ChatService {
         : previousAssistantMessage,
       userQuery
     );
-    const clarificationMessages = [
+    const clarificationMessages: ChatMessage[] = [
       ...messages,
-      { role: "user", content: resolvedSearchQuery },
+      { role: "user" as const, content: resolvedSearchQuery },
     ];
     const needsLaptopPurpose =
       requiresLaptopPurposeClarification(clarificationMessages);
@@ -1237,8 +1237,6 @@ ${resolvedSearchQuery}`;
         affiliateUrl: searchRef.url,
         asin: null,
         variant: "product-card",
-        articleSlug: "/reviews",
-        articleTitle: "SupplyUSA Curated Search",
         category: products[0]?.category ?? "General",
       });
     }

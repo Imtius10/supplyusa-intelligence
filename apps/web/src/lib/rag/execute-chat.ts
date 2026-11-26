@@ -469,8 +469,8 @@ async function generateSuggestedReplies(
         item.trim().length > 5 &&
         item.trim().length <= 120 &&
         !/(?:https?:\/\/|www\.|amazon\.com)/i.test(item) &&
-        (item.match(/\d[\d,]*(?:\.\d+)?/g) || []).every((number) =>
-          (query.match(/\d[\d,]*(?:\.\d+)?/g) || []).includes(number)
+        (item.match(/\d[\d,]*(?:\.\d+)?/g) ?? ([] as string[])).every((number) =>
+          (query.match(/\d[\d,]*(?:\.\d+)?/g) ?? ([] as string[])).includes(number)
         )
     )
     .map((item) => item.trim())
