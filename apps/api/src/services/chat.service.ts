@@ -1071,7 +1071,7 @@ ${product.bestFor ? `Best for: ${product.bestFor}` : ""}`;
 
     const systemPrompt = `${buildProductRecommendationPrompt(productContext, editorialContext)}
 
-Keep the tone warm, natural, and concise — like a knowledgeable friend texting back, not a support script. Use contractions and plain language; vary your openings; NEVER start with "Got it —" or repeat the shopper's request back to them, and never open with "How can I assist you today" or "I'd be happy to help". Do not repeat your introduction or mention unsupported catalog counts. Never invent product facts. Treat the latest user message as the active preference when it changes an earlier choice. Do not send external shopping links unless the shopper explicitly asks for Amazon or an external search. ${
+Keep the tone warm, natural, and concise — like a knowledgeable friend texting back, not a support script. Use contractions and plain language; vary your openings; NEVER start with "Got it —" or repeat the shopper's request back to them, and never open with "How can I assist you today" or "I'd be happy to help". Do not repeat your introduction or mention unsupported catalog counts. Never invent product facts, and NEVER claim a product is under a dollar amount unless its Price or Price evidence field explicitly confirms it. Treat the latest user message as the active preference when it changes an earlier choice. Do not send external shopping links unless the shopper explicitly asks for Amazon or an external search. ${
       needsLaptopPurpose
         ? "The shopper asked for a laptop but has not stated its intended use. Ask one natural, specific question distinguishing studying/office work from gaming or another use. Do not recommend a product in this turn."
         : useCaseClarificationHint
@@ -1182,7 +1182,7 @@ ${resolvedSearchQuery}`;
       reply = reply.charAt(0).toUpperCase() + reply.slice(1);
     }
 
-    const products = needsUseCaseClarification
+    const baseProducts = needsUseCaseClarification
       ? []
       : context.products
           .filter((product) => isProductMentioned(product, reply))
@@ -1199,6 +1199,49 @@ ${resolvedSearchQuery}`;
                 }
               : product;
           });
+    const products = [...baseProducts];
+    if (
+      !needsUseCaseClarification &&
+      products.length > 0 &&
+      products.length < 3
+    ) {
+      const searchRef = makeAmazonSearchReference(resolvedSearchQuery);
+      products.push({
+        rank: products.length + 1,
+        label: "Amazon Search Pick",
+        name: `Explore More ${searchRef.query || "Options"} on Amazon`,
+        anchorId: null,
+        summary: `Live Amazon search results for "${searchRef.query || resolvedSearchQuery}"${budget ? ` within $${budget}` : ""} with current pricing and customer ratings.`,
+        description: [
+          `Direct Amazon search matching your preferences${budget ? ` under $${budget}` : ""}.`,
+        ],
+        highlights: [
+          budget ? `Filter: Under $${budget}` : "Live Pricing",
+          "Customer-Rated Options",
+        ],
+        features: ["Live Amazon Stock", "Verified Affiliate Link"],
+        specs: {
+          Price: budget ? `Filter: Under $${budget}` : "Live Amazon Pricing",
+          Source: "Amazon Search",
+        },
+        specsTable: null,
+        pros: [
+          "Shows real-time availability and current discounts",
+          "Covers additional models beyond SupplyUSA's tested catalog",
+        ],
+        cons: ["Not individually lab-tested by SupplyUSA"],
+        bestFor: "Comparing additional live options in your budget",
+        drawback: null,
+        buyingAdvice: "Sort by average customer review and check seller warranty.",
+        image: products[0]?.image ?? null,
+        affiliateUrl: searchRef.url,
+        asin: null,
+        variant: "product-card",
+        articleSlug: "/reviews",
+        articleTitle: "SupplyUSA Curated Search",
+        category: products[0]?.category ?? "General",
+      });
+    }
     const noProductMatch =
       !needsUseCaseClarification &&
       isShoppingRequest(resolvedSearchQuery) &&

@@ -164,7 +164,7 @@ DATABASE_URL="postgresql://postgres:[PASSWORD]@[HOST]:5432/postgres?sslmode=requ
    DATABASE_URL=postgresql://postgres:[PASSWORD]@[HOST]:5432/postgres?sslmode=require
    AI_PROVIDER=gemini        # or openai / ollama
    GEMINI_API_KEY=your_key   # or OPENAI_API_KEY
-   AMAZON_AFFILIATE_TAG=supplyusa0b-20
+   AMAZON_AFFILIATE_TAG=example-07
    ```
 5. Deploy! Railway/Render will automatically build and expose your backend URL (e.g. `https://api.supplyusa.com`).
 
@@ -324,7 +324,22 @@ This guarantees that vector search receives full context rather than failing on 
 ### 3. Strict Product-Mention Validation (`isProductMentioned`)
 * Checks that Elena explicitly named and recommended the product before attaching a card.
 * Uses whole-word boundary regex (`\b${brand}\b`) so generic terms (like *"skin"*, *"care"*, *"product"*) never falsely trigger cards.
-* If Elena recommends products, cards are **guaranteed to show**, even if she ends her message with a polite conversational closing question.
+* If fewer than 3 verified SupplyUSA products match a shopping query, Elena pads with a clearly labeled **Amazon Search Pick** card using `AMAZON_AFFILIATE_TAG=example-07`.
+
+### 4. Prompt Engineering, Context Management & Token Optimization
+To keep latency low and minimize token consumption without sacrificing accuracy or natural tone:
+1. **Top-K Semantic + Lexical Pre-Filtering (`pgvector`)**: Instead of passing large catalog dumps into the LLM context, PostgreSQL hybrid search (`0.70` cosine similarity + `0.30` `ts_rank_cd`) + `filterRelevantProducts` narrows 1,530 records down to at most **3–6 relevant candidates** before prompt assembly.
+2. **Compact Reference Serialization**: Each retrieved product is serialized into only its essential grounded fields (`Name`, `Category`, `Specifications`, `Price evidence`, `Summary`, `Pros`, `Cons`, `Best for`), stripping HTML, `srcset` image arrays, and duplicate boilerplate.
+3. **Sliding Conversation Window + Zero-Temp Query Rewriting**: Only the last **6 turns** (`slice(-6)`) are passed as chat history, while a lightweight `temperature: 0` normalizer rewrites follow-ups (e.g., `"within 800$"`, `"studying and light gaming"`) into a single concise retrieval query.
+4. **Deterministic Early Bypasses**: Greetings (`"hi"`, `"hey"`, `"hay"`), gratitude, and single-turn use-case clarifications short-circuit or use minimal system prompts, avoiding unnecessary retrieval/LLM token overhead.
+5. **Local Zero-Cost Inference**: Runs on local **Ollama (`qwen3:8b` + `nomic-embed-text`)** via Unix domain socket (`/tmp/ollama.sock`) or TCP, with a full Next.js fallback (`execute-chat.ts`) if the Express API is unavailable.
+
+### 5. Next-Level AI Features
+* **AI Shopping Quiz (`AiShoppingQuizModal.tsx`)**: 3-step guided preference quiz (category, goal, budget) routed through the live RAG pipeline.
+* **Smart Visual Product Comparison (`ComparisonSection.tsx` & In-Chat Compare)**: Side-by-side spec, pros, cons, and affiliate action matrix for 2–3 selected products.
+* **Context-Aware AI**: Tracks active category/guide context and multi-turn preference replacements across turns.
+* **AI Buying Advisor (Use-Case Clarification)**: Proactively asks one focused use-case question when a shopper names a product without stating their need, then recommends tailored picks.
+* **Personalized Conversation Memory**: Retains budget ceilings, intended use, and preference overrides across turns without repeating already-answered questions.
 
 ---
 
@@ -392,7 +407,7 @@ OLLAMA_CHAT_MODEL=qwen2.5-coder:3b
 OLLAMA_EMBED_MODEL=nomic-embed-text
 
 # Amazon Affiliate Tag
-AMAZON_AFFILIATE_TAG=supplyusa0b-20
+AMAZON_AFFILIATE_TAG=example-07
 ```
 
 ### 3. Install & Start
