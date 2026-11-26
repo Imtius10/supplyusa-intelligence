@@ -604,6 +604,23 @@ function filterRelevantProducts(
     { query: /\b(pet supplies?)\b/i, category: /^Pet Supplies$/i },
     { query: /\b(skillets?|cast iron|frying pans?|cookware)\b/i, productName: /\b(skillets?|pans?|cookware|dutch ovens?)\b/i },
     { query: /\b(bags?|backpacks?|totes?|handbags?|purses?|crossbody|luggage|suitcases?|duffels?)\b/i, productName: /\b(bags?|backpacks?|totes?|handbags?|purses?|crossbody|luggage|suitcases?|duffels?|briefcases?)\b/i },
+    {
+      query: /\b(shoes?|sneakers?|boots?|sandals?|footwear|running shoes?|loafers?|heels?)\b/i,
+      productName: /\b(shoes?|sneakers?|boots?|sandals?|footwear|loafers?|heels?|trainers?|running)\b/i,
+      excludeName: /\b(rack|organizer|cabinet|cleaner|brush|horn|insole|lace)\b/i,
+    },
+    {
+      query: /\b(toys?|playsets?|board games?|puzzles?|lego)\b/i,
+      productName: /\b(toys?|playsets?|games?|puzzles?|lego|blocks?|dolls?|kits?)\b/i,
+    },
+    {
+      query: /\b(smart\s*watches?|watches?)\b/i,
+      productName: /\b(watch|watches|garmin|apple watch|fitbit|galaxy watch)\b/i,
+    },
+    {
+      query: /\b(skincare|serums?|moisturizers?|cleansers?|sunscreens?|lotions?)\b/i,
+      productName: /\b(serum|moisturizer|cleanser|sunscreen|cream|lotion|toner|retinol|skincare)\b/i,
+    },
   ];
   const requestedCategory = categoryFilters.find((filter) => filter.query.test(query));
   const broadCategory =
@@ -621,6 +638,11 @@ function filterRelevantProducts(
   const needsGamingEvidence = /\b(game|gaming|games)\b/i.test(userText);
   const needsStudyEvidence = /\b(study|studying|school|schoolwork|coursework|college|student)\b/i.test(userText);
 
+  const asksFemale = /\b(women'?s?|female|ladies|girlfriend|wife|mom|mother|sister|daughter|her)\b/i.test(`${userText} ${query}`);
+  const asksMale = /\b(men'?s?|male|guys?|boyfriend|husband|dad|father|brother|son|him)\b/i.test(`${userText} ${query}`);
+  const asksTeen = /\b(teens?|teenage|teenagers?|young adult)\b/i.test(`${userText} ${query}`);
+  const asksSenior = /\b(seniors?|elderly|older\s+(?:adults?|people|parents?|men|women)|grandma|grandpa|grandparents?)\b/i.test(`${userText} ${query}`);
+
   return products.filter((product) => {
     const categoryText = [product.name, product.articleTitle]
       .filter(Boolean)
@@ -629,6 +651,13 @@ function filterRelevantProducts(
     if (requestedCategory?.excludeName && requestedCategory.excludeName.test(product.name || "")) return false;
     if (requestedCategory?.category && !requestedCategory.category.test(product.category || "")) return false;
     if (broadCategory && product.category !== broadCategory) return false;
+    const demoText = [product.name, product.articleTitle, product.summary, product.bestFor]
+      .filter(Boolean)
+      .join(" ");
+    if (asksFemale && /\b(men'?s|for men|boys?)\b/i.test(demoText) && !/\b(women|unisex)\b/i.test(demoText)) return false;
+    if (asksMale && /\b(women'?s|for women|ladies|girls?)\b/i.test(demoText) && !/\b(men|unisex)\b/i.test(demoText)) return false;
+    if (asksTeen && /\b(toddler|infant|newborn|ages?\s*[1-5]\b)\b/i.test(demoText)) return false;
+    if (asksSenior && /\b(toddler|infant|newborn|kids?|teen)\b/i.test(demoText)) return false;
     const price = parseProductPrice(product.specs?.Price);
     const sourcePriceCeiling = price === undefined ? getSourcePriceCeiling(product) : undefined;
     // Only exclude when the price is KNOWN to exceed the budget; unknown price stays eligible.

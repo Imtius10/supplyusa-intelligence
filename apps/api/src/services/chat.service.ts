@@ -121,6 +121,23 @@ function filterRelevantProducts(
     { query: /\b(pet supplies?)\b/i, category: /^Pet Supplies$/i },
     { query: /\b(skillets?|cast iron|frying pans?|cookware)\b/i, productName: /\b(skillets?|pans?|cookware|dutch ovens?)\b/i },
     { query: /\b(bags?|backpacks?|totes?|handbags?|purses?|crossbody|luggage|suitcases?|duffels?)\b/i, productName: /\b(bags?|backpacks?|totes?|handbags?|purses?|crossbody|luggage|suitcases?|duffels?|briefcases?)\b/i },
+    {
+      query: /\b(shoes?|sneakers?|boots?|sandals?|footwear|running shoes?|loafers?|heels?)\b/i,
+      productName: /\b(shoes?|sneakers?|boots?|sandals?|footwear|loafers?|heels?|trainers?|running)\b/i,
+      excludeName: /\b(rack|organizer|cabinet|cleaner|brush|horn|insole|lace)\b/i,
+    },
+    {
+      query: /\b(toys?|playsets?|board games?|puzzles?|lego)\b/i,
+      productName: /\b(toys?|playsets?|games?|puzzles?|lego|blocks?|dolls?|kits?)\b/i,
+    },
+    {
+      query: /\b(smart\s*watches?|watches?)\b/i,
+      productName: /\b(watch|watches|garmin|apple watch|fitbit|galaxy watch)\b/i,
+    },
+    {
+      query: /\b(skincare|serums?|moisturizers?|cleansers?|sunscreens?|lotions?)\b/i,
+      productName: /\b(serum|moisturizer|cleanser|sunscreen|cream|lotion|toner|retinol|skincare)\b/i,
+    },
   ];
   const requestedCategory = categoryFilters.find((filter) => filter.query.test(query));
   const broadCategory =
@@ -140,6 +157,11 @@ function filterRelevantProducts(
     `${userText} ${query}`
   );
 
+  const asksFemale = /\b(women'?s?|female|ladies|girlfriend|wife|mom|mother|sister|daughter|her)\b/i.test(`${userText} ${query}`);
+  const asksMale = /\b(men'?s?|male|guys?|boyfriend|husband|dad|father|brother|son|him)\b/i.test(`${userText} ${query}`);
+  const asksTeen = /\b(teens?|teenage|teenagers?|young adult)\b/i.test(`${userText} ${query}`);
+  const asksSenior = /\b(seniors?|elderly|older\s+(?:adults?|people|parents?|men|women)|grandma|grandpa|grandparents?)\b/i.test(`${userText} ${query}`);
+
   return products.filter((product) => {
     const categoryText = [
       product.name,
@@ -151,6 +173,18 @@ function filterRelevantProducts(
     if (requestedCategory?.excludeName && requestedCategory.excludeName.test(product.name || "")) return false;
     if (requestedCategory?.category && !requestedCategory.category.test(product.category || "")) return false;
     if (broadCategory && product.category !== broadCategory) return false;
+    const demoText = [
+      product.name,
+      (product as RetrievedProduct & { articleTitle?: string }).articleTitle,
+      product.summary,
+      product.bestFor,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    if (asksFemale && /\b(men'?s|for men|boys?)\b/i.test(demoText) && !/\b(women|unisex)\b/i.test(demoText)) return false;
+    if (asksMale && /\b(women'?s|for women|ladies|girls?)\b/i.test(demoText) && !/\b(men|unisex)\b/i.test(demoText)) return false;
+    if (asksTeen && /\b(toddler|infant|newborn|ages?\s*[1-5]\b)\b/i.test(demoText)) return false;
+    if (asksSenior && /\b(toddler|infant|newborn|kids?|teen)\b/i.test(demoText)) return false;
     const price = product.specs?.Price;
     const prices = typeof price === "string" ? price.match(/\d[\d,]*(?:\.\d+)?/g)?.map((value) =>
       Number(value.replace(/,/g, ""))
@@ -308,12 +342,45 @@ function getMissingUseCaseHint(userText: string, latestUserQuery: string): strin
     return null;
   }
 
+  if (/\b(shoes?|sneakers?|boots?|sandals?|footwear|bags?|backpacks?|totes?|handbags?|purses?|crossbody|watches?|apparel|clothing|jacket|coat)\b/i.test(combined)) {
+    if (
+      !/\b(women'?s?|men'?s?|female|male|unisex|teen\w*|kids?|older|senior|running|casual|formal|work|office|travel|gym|hiking|trail|daily|everyday)\b/i.test(
+        combined
+      )
+    ) {
+      return "Ask one brief, natural question about who it's for (for example: men's, women's, teen, or older adult) and the style or occasion (casual, work, travel, or sports). Do not recommend a product in this turn.";
+    }
+    return null;
+  }
+
+  if (/\b(toys?|playsets?|board games?|puzzles?|lego)\b/i.test(combined)) {
+    if (
+      !/\b(toddler|baby|infant|preschool|teen\w*|\d+\s*(?:years?|yr|yo)|building|stem|outdoor|sensory|art|craft|board game|educational)\b/i.test(
+        combined
+      )
+    ) {
+      return "Ask one brief, natural question about their age group (for example: toddler, kids 6–10, or teenager) and what kind of play they enjoy (building/STEM, outdoor, or creative). Do not recommend a product in this turn.";
+    }
+    return null;
+  }
+
+  if (/\b(skincare|serums?|moisturizers?|cleansers?|sunscreens?|lotions?)\b/i.test(combined)) {
+    if (
+      !/\b(dry|oily|sensitive|acne|aging|anti-aging|hydrat\w*|brighten\w*|daily|combination|mature)\b/i.test(
+        combined
+      )
+    ) {
+      return "Ask one brief, natural question about their skin type or main goal (for example: dry, oily, sensitive, anti-aging, or everyday hydration). Do not recommend a product in this turn.";
+    }
+    return null;
+  }
+
   if (
     /\b(need|want|looking for)\b/i.test(latestUserQuery) &&
     latestUserQuery.trim().split(/\s+/).length <= 7 &&
     !/\bfor\s+(?!me\b|us\b|my\b|a\b|the\b)[a-z]{3,}/i.test(latestUserQuery)
   ) {
-    return "Ask one brief, natural question about how or where they plan to use it so you can recommend the best match. Do not recommend a product in this turn.";
+    return "Ask one brief, natural question about who it's for (or their age/style preference if relevant) and how they plan to use it so you can recommend the best match. Do not recommend a product in this turn.";
   }
 
   return null;

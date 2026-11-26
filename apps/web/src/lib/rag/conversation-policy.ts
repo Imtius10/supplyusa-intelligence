@@ -206,12 +206,45 @@ export function getMissingUseCaseHint(
     return null;
   }
 
+  if (/\b(shoes?|sneakers?|boots?|sandals?|footwear|bags?|backpacks?|totes?|handbags?|purses?|crossbody|watches?|apparel|clothing|jacket|coat)\b/i.test(combined)) {
+    if (
+      !/\b(women'?s?|men'?s?|female|male|unisex|teen\w*|kids?|older|senior|running|casual|formal|work|office|travel|gym|hiking|trail|daily|everyday)\b/i.test(
+        combined
+      )
+    ) {
+      return "Ask one brief, natural question about who it's for (for example: men's, women's, teen, or older adult) and the style or occasion (casual, work, travel, or sports). Do not recommend a product in this turn.";
+    }
+    return null;
+  }
+
+  if (/\b(toys?|playsets?|board games?|puzzles?|lego)\b/i.test(combined)) {
+    if (
+      !/\b(toddler|baby|infant|preschool|teen\w*|\d+\s*(?:years?|yr|yo)|building|stem|outdoor|sensory|art|craft|board game|educational)\b/i.test(
+        combined
+      )
+    ) {
+      return "Ask one brief, natural question about their age group (for example: toddler, kids 6–10, or teenager) and what kind of play they enjoy (building/STEM, outdoor, or creative). Do not recommend a product in this turn.";
+    }
+    return null;
+  }
+
+  if (/\b(skincare|serums?|moisturizers?|cleansers?|sunscreens?|lotions?)\b/i.test(combined)) {
+    if (
+      !/\b(dry|oily|sensitive|acne|aging|anti-aging|hydrat\w*|brighten\w*|daily|combination|mature)\b/i.test(
+        combined
+      )
+    ) {
+      return "Ask one brief, natural question about their skin type or main goal (for example: dry, oily, sensitive, anti-aging, or everyday hydration). Do not recommend a product in this turn.";
+    }
+    return null;
+  }
+
   if (
     /\b(need|want|looking for)\b/i.test(latestUserQuery) &&
     latestUserQuery.trim().split(/\s+/).length <= 7 &&
     !/\bfor\s+(?!me\b|us\b|my\b|a\b|the\b)[a-z]{3,}/i.test(latestUserQuery)
   ) {
-    return "Ask one brief, natural question about how or where they plan to use it so you can recommend the best match. Do not recommend a product in this turn.";
+    return "Ask one brief, natural question about who it's for (or their age/style preference if relevant) and how they plan to use it so you can recommend the best match. Do not recommend a product in this turn.";
   }
 
   return null;
