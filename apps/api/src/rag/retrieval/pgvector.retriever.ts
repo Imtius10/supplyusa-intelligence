@@ -161,6 +161,51 @@ export class PgVectorRetriever {
         if (products.length >= maxResults) break;
       }
 
+      if (products.length === 0) {
+        const stopTerms = new Set([
+          "a", "an", "and", "are", "for", "from", "hi", "hello", "hey", "i",
+          "in", "is", "it", "me", "my", "of", "on", "or", "the", "to", "with",
+          "need", "want", "looking", "under", "below", "less", "than", "within",
+        ]);
+        const keyTerm =
+          query
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, " ")
+            .split(/\s+/)
+            .find((t) => t.length >= 3 && !stopTerms.has(t) && !/^\d+$/.test(t)) || "";
+        if (keyTerm) {
+          const lexicalSql = `
+            SELECT id, title, category, metadata
+            FROM documents
+            WHERE doc_type = 'product'
+              AND (title ILIKE '%' || $1 || '%' OR tsv @@ plainto_tsquery('english', $2))
+            ORDER BY ts_rank_cd(tsv, plainto_tsquery('english', $2)) DESC
+            LIMIT 6;
+          `;
+          const lexRes = await pool.query(lexicalSql, [keyTerm, query]);
+          for (const row of lexRes.rows) {
+            const candidate = row.metadata as ScrapeProduct | undefined;
+            if (!candidate?.name) continue;
+            const sourceProduct = sourceProducts.length
+              ? findSourceProduct(candidate, sourceProducts)
+              : candidate;
+            if (!sourceProduct) continue;
+            const prod = {
+              ...sourceProduct,
+              category: sourceProduct.category || row.category || null,
+            };
+            if (detectedBudget && prod.specs?.["Price"]) {
+              const priceNum = parseFloat(prod.specs["Price"].replace(/[^0-9.]/g, ""));
+              if (!isNaN(priceNum) && priceNum > detectedBudget * 1.15) continue;
+            }
+            const aff = resolveProductAffiliate(prod);
+            prod.affiliateUrl = aff.url;
+            products.push(prod);
+            if (products.length >= maxResults) break;
+          }
+        }
+      }
+
       // 4. Query Top Editorial Guide
       const articleQuerySql = `
         SELECT

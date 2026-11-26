@@ -6,7 +6,7 @@ export interface ConversationMessage {
 const SOCIAL_MESSAGE =
   /^(hi|hello|hey|hay|thanks|thank you|ok|okay|sure|got it|good morning|good afternoon)[!. ]*$/i;
 const PRODUCT_TOPIC =
-  /\b(laptops?|notebooks?|chromebooks?|computers?|phones?|iphones?|smartphones?|tablets?|purifiers?|dehumidifiers?|humidifiers?|headphones?|earbuds?|skillets?|cookware|heaters?|vacuum cleaners?|cameras?|monitors?|pet supplies?)\b/i;
+  /\b(laptops?|notebooks?|chromebooks?|computers?|smart\s*phones?|mobile\s*phones?|cell\s*phones?|phones?|iphones?|tablets?|purifiers?|dehumidifiers?|humidifiers?|headphones?|earbuds|skillets?|cookware|heaters?|vacuum cleaners?|cameras?|monitors?|pet supplies?)\b/i;
 const MAX_BUDGET =
   /\b(?:under|below|less than|at most|max(?:imum)?|up to|within|with\s+in)\s*\$?\s*(\d{2,5})\b|\$\s*(\d{2,5})\s*(?:or less|and under)\b/i;
 const TARGET_BUDGET =

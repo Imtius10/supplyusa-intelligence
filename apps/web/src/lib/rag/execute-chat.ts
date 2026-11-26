@@ -120,8 +120,12 @@ export async function executeRagChat(
   const needsLaptopPurpose =
     requiresLaptopPurposeClarification(clarificationMessages);
 
-  const vectorContext = await hybridPgVectorSearch(retrievalQuery, 6);
-  const localContext = retrieveShoppingContext(retrievalQuery, 6);
+  const retrievalSearchQuery = retrievalQuery
+    .replace(/\b(?:mobile\s+phones?|cell\s+phones?|smart\s+phones?)\b/gi, "smartphone")
+    .replace(/\b(?:ear\s*phones?)\b/gi, "earbuds")
+    .replace(/\b(?:frying\s+pans?)\b/gi, "skillet");
+  const vectorContext = await hybridPgVectorSearch(retrievalSearchQuery, 6);
+  const localContext = retrieveShoppingContext(retrievalSearchQuery, 6);
   const sourceProducts = getAllProducts();
   const vectorProducts = sourceProducts.length
     ? vectorContext.products
@@ -584,10 +588,15 @@ function filterRelevantProducts(
   const categoryFilters: Array<{
     query: RegExp;
     productName?: RegExp;
+    excludeName?: RegExp;
     category?: RegExp;
   }> = [
     { query: /\b(laptops?|notebooks?|chromebooks?|computers?|pc)\b/i, productName: /\b(laptops?|notebooks?|chromebooks?|computers?|macbooks?|pc)\b/i },
-    { query: /\b(smartphones?|mobile phones?|cell phones?|iphones?|android phones?)\b/i, productName: /\b(phones?|iphones?|pixels?|galaxy)\b/i },
+    {
+      query: /\b(smart\s*phones?|mobile\s*phones?|cell\s*phones?|iphones?|android\s*phones?|phones?)\b/i,
+      productName: /\b(smartphones?|phones?|iphones?|pixels?|galaxy|oneplus|xiaomi)\b/i,
+      excludeName: /\b(watch|case|cover|stand|holder|mount|charger|cable|screen protector|tablet|ipad|tab\b)\b|^smartphones under \$/i,
+    },
     { query: /\b(headphones|earbuds|headset)\b/i, productName: /\b(headphones|earbuds|headset)\b/i },
     { query: /\b(air purifiers?|purifier)\b/i, productName: /\b(purifier)\b/i },
     { query: /\b(dehumidifiers?)\b/i, productName: /\b(dehumidifiers?)\b/i },
@@ -616,6 +625,7 @@ function filterRelevantProducts(
       .filter(Boolean)
       .join(" ");
     if (requestedCategory?.productName && !requestedCategory.productName.test(categoryText)) return false;
+    if (requestedCategory?.excludeName && requestedCategory.excludeName.test(product.name || "")) return false;
     if (requestedCategory?.category && !requestedCategory.category.test(product.category || "")) return false;
     if (broadCategory && product.category !== broadCategory) return false;
     const price = parseProductPrice(product.specs?.Price);

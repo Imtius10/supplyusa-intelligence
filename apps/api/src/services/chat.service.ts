@@ -105,10 +105,15 @@ function filterRelevantProducts(
   const categoryFilters: Array<{
     query: RegExp;
     productName?: RegExp;
+    excludeName?: RegExp;
     category?: RegExp;
   }> = [
     { query: /\b(laptops?|notebooks?|chromebooks?|computers?|pc)\b/i, productName: /\b(laptops?|notebooks?|chromebooks?|computers?|macbooks?|pc)\b/i },
-    { query: /\b(smartphones?|mobile phones?|cell phones?|iphones?|android phones?)\b/i, productName: /\b(phones?|iphones?|pixels?|galaxy)\b/i },
+    {
+      query: /\b(smart\s*phones?|mobile\s*phones?|cell\s*phones?|iphones?|android\s*phones?|phones?)\b/i,
+      productName: /\b(smartphones?|phones?|iphones?|pixels?|galaxy|oneplus|xiaomi)\b/i,
+      excludeName: /\b(watch|case|cover|stand|holder|mount|charger|cable|screen protector|tablet|ipad|tab\b)\b|^smartphones under \$/i,
+    },
     { query: /\b(headphones|earbuds|headset)\b/i, productName: /\b(headphones|earbuds|headset)\b/i },
     { query: /\b(air purifiers?|purifier)\b/i, productName: /\b(purifier)\b/i },
     { query: /\b(dehumidifiers?)\b/i, productName: /\b(dehumidifiers?)\b/i },
@@ -142,6 +147,7 @@ function filterRelevantProducts(
       .filter(Boolean)
       .join(" ");
     if (requestedCategory?.productName && !requestedCategory.productName.test(categoryText)) return false;
+    if (requestedCategory?.excludeName && requestedCategory.excludeName.test(product.name || "")) return false;
     if (requestedCategory?.category && !requestedCategory.category.test(product.category || "")) return false;
     if (broadCategory && product.category !== broadCategory) return false;
     const price = product.specs?.Price;
@@ -994,7 +1000,11 @@ export class ChatService {
     ];
     const needsLaptopPurpose =
       requiresLaptopPurposeClarification(clarificationMessages);
-    const retrievedContext = await this.retriever.search(resolvedSearchQuery, 6);
+    const retrievalSearchQuery = resolvedSearchQuery
+      .replace(/\b(?:mobile\s+phones?|cell\s+phones?|smart\s+phones?)\b/gi, "smartphone")
+      .replace(/\b(?:ear\s*phones?)\b/gi, "earbuds")
+      .replace(/\b(?:frying\s+pans?)\b/gi, "skillet");
+    const retrievedContext = await this.retriever.search(retrievalSearchQuery, 6);
     const userConversation = messages
       .filter((message) => message.role === "user")
       .map((message) => message.content)
@@ -1071,7 +1081,7 @@ ${product.bestFor ? `Best for: ${product.bestFor}` : ""}`;
 
     const systemPrompt = `${buildProductRecommendationPrompt(productContext, editorialContext)}
 
-Keep the tone warm, natural, and concise — like a knowledgeable friend texting back, not a support script. Use contractions and plain language; vary your openings; NEVER start with "Got it —" or repeat the shopper's request back to them, and never open with "How can I assist you today" or "I'd be happy to help". Do not repeat your introduction or mention unsupported catalog counts. Never invent product facts, and NEVER claim a product is under a dollar amount unless its Price or Price evidence field explicitly confirms it. Treat the latest user message as the active preference when it changes an earlier choice. Do not send external shopping links unless the shopper explicitly asks for Amazon or an external search. ${
+Keep the tone warm, natural, and concise — like a knowledgeable friend texting back, not a support script. Use contractions and plain language; vary your openings; NEVER start with "Got it —", NEVER label items as "Product 1:" or "Product 5:", NEVER write "This product fits the request because...", and never open with "How can I assist you today" or "I'd be happy to help". Do not repeat your introduction or mention unsupported catalog counts. Never invent product facts, and NEVER claim a product is under a dollar amount unless its Price or Price evidence field explicitly confirms it. Treat the latest user message as the active preference when it changes an earlier choice. Do not send external shopping links unless the shopper explicitly asks for Amazon or an external search. ${
       needsLaptopPurpose
         ? "The shopper asked for a laptop but has not stated its intended use. Ask one natural, specific question distinguishing studying/office work from gaming or another use. Do not recommend a product in this turn."
         : useCaseClarificationHint
