@@ -289,7 +289,7 @@ function getMissingUseCaseHint(userText: string, latestUserQuery: string): strin
 
   // If the shopper already gave clear use-case, style, technical, or preference qualifiers, no need to stall
   const hasSpecificUseCaseOrQualifiers =
-    /\b(study(?:ing)?|school|office|work|gaming|coding|editing|allerg\w*|pets?|bedroom|living room|basement|garage|commut\w*|travel|workout|gym|running|hiking|trail|sear\w*|bak\w*|induction|espresso|drip|single[- ]serve|orthopedic|washable|toddler|infant|preschool|\d+\s*(?:years?|yr|yo)|dry|oily|sensitive|acne|anti-aging|compact|lightweight|quiet|wireless|noise[- ]cancel\w*|4k|waterproof|winter|summer|casual|formal)\b/i.test(
+    /\b(study(?:ing)?|school|college|note[- ]?taking|office|work|desk|ergonomic|gaming|coding|programming|editing|camera|battery|allerg\w*|pets?|pet hair|bedroom|living room|basement|garage|workshop|commut\w*|travel|flights?|workout|gym|running|hiking|trail|sear\w*|bak\w*|induction|smoothies?|kitchen|prep|espresso|drip|single[- ]serve|orthopedic|washable|toddler|infant|preschool|\d+\s*(?:years?|yr|yo)|dry|damp|oily|sensitive|acne|anti-aging|compact|lightweight|quiet|wireless|noise[- ]cancel\w*|4k|waterproof|winter|summer|casual|formal)\b/i.test(
       combined
     );
 
@@ -1064,8 +1064,7 @@ ${product.bestFor ? `Best for: ${product.bestFor}` : ""}`;
       /^(no|nope|any|either|whatever|just show)\b/i.test(userQuery.trim());
     const shouldRecommendNow =
       !needsUseCaseClarification &&
-      context.products.length > 0 &&
-      (alreadyAskedFollowUp || explicitRecommendationRequest || budget !== undefined);
+      context.products.length > 0;
 
     const systemPrompt = `${buildProductRecommendationPrompt(productContext, editorialContext)}
 
@@ -1118,7 +1117,6 @@ ${resolvedSearchQuery}`;
     }
     if (
       shouldRecommendNow &&
-      isShoppingRequest(resolvedSearchQuery) &&
       !isSocialMessage(userQuery) &&
       !context.products.some((product) => isProductMentioned(product, reply))
     ) {
@@ -1181,7 +1179,8 @@ ${resolvedSearchQuery}`;
     }
 
     const isPureClarifyingQuestion =
-      reply.trim().endsWith("?") && !/\*\*[^*]+\*\*/.test(reply);
+      reply.trim().endsWith("?") &&
+      !context.products.some((product) => isProductMentioned(product, reply));
     const baseProducts =
       needsUseCaseClarification || isPureClarifyingQuestion
         ? []

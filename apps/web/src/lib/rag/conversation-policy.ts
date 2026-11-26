@@ -152,7 +152,7 @@ export function getMissingUseCaseHint(
   const combined = userText.toLowerCase();
 
   const hasSpecificUseCaseOrQualifiers =
-    /\b(study(?:ing)?|school|office|work|gaming|coding|editing|allerg\w*|pets?|bedroom|living room|basement|garage|commut\w*|travel|workout|gym|running|hiking|trail|sear\w*|bak\w*|induction|espresso|drip|single[- ]serve|orthopedic|washable|toddler|infant|preschool|\d+\s*(?:years?|yr|yo)|dry|oily|sensitive|acne|anti-aging|compact|lightweight|quiet|wireless|noise[- ]cancel\w*|4k|waterproof|winter|summer|casual|formal)\b/i.test(
+    /\b(study(?:ing)?|school|college|note[- ]?taking|office|work|desk|ergonomic|gaming|coding|programming|editing|camera|battery|allerg\w*|pets?|pet hair|bedroom|living room|basement|garage|workshop|commut\w*|travel|flights?|workout|gym|running|hiking|trail|sear\w*|bak\w*|induction|smoothies?|kitchen|prep|espresso|drip|single[- ]serve|orthopedic|washable|toddler|infant|preschool|\d+\s*(?:years?|yr|yo)|dry|damp|oily|sensitive|acne|anti-aging|compact|lightweight|quiet|wireless|noise[- ]cancel\w*|4k|waterproof|winter|summer|casual|formal)\b/i.test(
       combined
     );
 

@@ -181,8 +181,7 @@ export async function executeRagChat(
     /^(no|nope|any|either|whatever|just show)\b/i.test(userQuery.trim());
   const shouldRecommendNow =
     !needsUseCaseClarification &&
-    context.products.length > 0 &&
-    (alreadyAskedFollowUp || explicitRecommendationRequest || budget !== undefined);
+    context.products.length > 0;
 
   const systemPrompt = `You are Elena, SupplyUSA's shopping advisor. Sound warm, direct, and natural — like a knowledgeable friend texting back, not a support script. Use contractions and plain language; vary your openings; NEVER start with "Got it —" or repeat the shopper's request back to them, and never open with "How can I assist you today" or "I'd be happy to help". Do not repeat your introduction or recite catalog counts.
 
@@ -253,7 +252,6 @@ ${articleContext}`;
   }
   if (
     shouldRecommendNow &&
-    isShoppingRequest(retrievalQuery) &&
     !isSocialMessage(userQuery) &&
     !context.products.some((product) => isProductMentioned(product, reply))
   ) {
@@ -316,7 +314,8 @@ ${articleContext}`;
   }
 
   const isPureClarifyingQuestion =
-    reply.trim().endsWith("?") && !/\*\*[^*]+\*\*/.test(reply);
+    reply.trim().endsWith("?") &&
+    !context.products.some((product) => isProductMentioned(product, reply));
   const recommendedProducts =
     needsUseCaseClarification || isPureClarifyingQuestion
       ? []
