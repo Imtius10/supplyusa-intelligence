@@ -125,7 +125,7 @@ export class PgVectorRetriever {
         FROM documents
         WHERE doc_type = 'product'
         ORDER BY hybrid_score DESC
-        LIMIT 6;
+        LIMIT 15;
       `;
 
       const prodRes = await pool.query(productQuerySql, [vectorStr, query]);

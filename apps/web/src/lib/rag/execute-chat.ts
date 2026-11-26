@@ -41,7 +41,7 @@ interface RagChatResponse {
   grounded: boolean;
 }
 
-const CHAT_MODEL = process.env.OLLAMA_CHAT_MODEL || "qwen2.5-coder:3b";
+const CHAT_MODEL = process.env.OLLAMA_CHAT_MODEL || "qwen3:8b";
 
 export async function executeRagChat(
   messages: ConversationMessage[]
@@ -120,12 +120,8 @@ export async function executeRagChat(
   const needsLaptopPurpose =
     requiresLaptopPurposeClarification(clarificationMessages);
 
-  const retrievalSearchQuery = retrievalQuery
-    .replace(/\b(?:mobile\s+phones?|cell\s+phones?|smart\s+phones?)\b/gi, "smartphone")
-    .replace(/\b(?:ear\s*phones?)\b/gi, "earbuds")
-    .replace(/\b(?:frying\s+pans?)\b/gi, "skillet");
-  const vectorContext = await hybridPgVectorSearch(retrievalSearchQuery, 6);
-  const localContext = retrieveShoppingContext(retrievalSearchQuery, 6);
+  const vectorContext = await hybridPgVectorSearch(retrievalQuery, 6);
+  const localContext = retrieveShoppingContext(retrievalQuery, 6);
   const sourceProducts = getAllProducts();
   const vectorProducts = sourceProducts.length
     ? vectorContext.products
@@ -393,7 +389,7 @@ async function normalizeRetrievalQuery(
 
   const result = await model.invoke([
     new SystemMessage(
-      "You normalize shopping search queries. Rewrite the supplied conversation context as one concise search query. Interpret ordinary spelling and grammar mistakes and short follow-up answers from context. Preserve the product category and budget. When the latest user message answers the previous assistant's question, treat that answer as the chosen preference and replace any conflicting older preference, even if the answer is only one word. Do not invent a category, brand, budget, or need. If the intent is unclear, keep the original wording. Output only the rewritten query, with no explanation."
+      "You normalize e-commerce shopping search queries. Rewrite the supplied conversation context as one concise, standard catalog search query. Normalize colloquial terms and spelling/grammar mistakes into standard product category terms (for example: 'mobile phone' or 'smart phone' -> 'smartphone'). Preserve the product category, use case, and budget. When the latest user message answers the previous assistant's question, treat that answer as the chosen preference and replace any conflicting older preference, even if the answer is only one word. Do not invent a category, brand, budget, or need. If the intent is unclear, keep the original wording. Output only the rewritten query, with no explanation."
     ),
     new HumanMessage(
       `Conversation-derived shopping request: ${query}\nLatest user message: ${latestUserMessage || query}${
