@@ -1181,24 +1181,32 @@ ${resolvedSearchQuery}`;
     const isPureClarifyingQuestion =
       reply.trim().endsWith("?") &&
       !context.products.some((product) => isProductMentioned(product, reply));
-    const baseProducts =
+    const seenProductNames = new Set<string>();
+    const baseProducts = (
       needsUseCaseClarification || isPureClarifyingQuestion
         ? []
-        : context.products
-          .filter((product) => isProductMentioned(product, reply))
-          .map((product) => {
-            if (product.specs?.Price) return product;
-            const sourcePriceCeiling = getSourcePriceCeiling(product);
-            return sourcePriceCeiling
-              ? {
-                  ...product,
-                  specs: {
-                    ...product.specs,
-                    Price: `Guide: under $${sourcePriceCeiling}; current price unlisted`,
-                  },
-                }
-              : product;
-          });
+        : context.products.filter((product) => isProductMentioned(product, reply))
+    )
+      .filter((product) => {
+        const norm = (product.name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+        if (!norm || seenProductNames.has(norm)) return false;
+        seenProductNames.add(norm);
+        return true;
+      })
+      .slice(0, 3)
+      .map((product) => {
+        if (product.specs?.Price) return product;
+        const sourcePriceCeiling = getSourcePriceCeiling(product);
+        return sourcePriceCeiling
+          ? {
+              ...product,
+              specs: {
+                ...product.specs,
+                Price: `Guide: under $${sourcePriceCeiling}; current price unlisted`,
+              },
+            }
+          : product;
+      });
     const products = [...baseProducts];
     if (
       !needsUseCaseClarification &&
@@ -1240,9 +1248,12 @@ ${resolvedSearchQuery}`;
         category: products[0]?.category ?? "General",
       });
     }
+    const isSpecificProductDetailQuery =
+      /\b(pros and cons|details about|tell me about)\b/i.test(userQuery);
     const noProductMatch =
       !needsUseCaseClarification &&
       !isPureClarifyingQuestion &&
+      !isSpecificProductDetailQuery &&
       isShoppingRequest(resolvedSearchQuery) &&
       !isSocialMessage(userQuery) &&
       products.length === 0;

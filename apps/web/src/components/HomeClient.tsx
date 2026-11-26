@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Search, AlertCircle, X, ChevronDown } from "lucide-react";
+import { Search, AlertCircle, X, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { HallmarkIcon } from "./ui/HallmarkIcon";
 import { Header } from "./Header";
 import { Hero } from "./Hero";
@@ -38,6 +38,8 @@ export function HomeClient({
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchFilter, setSearchFilter] = useState("");
   const [showAllProducts, setShowAllProducts] = useState(false);
+  const [productPage, setProductPage] = useState(0);
+  const productScrollRef = React.useRef<HTMLDivElement>(null);
   const [comparedProducts, setComparedProducts] = useState<Product[]>([]);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
@@ -182,30 +184,95 @@ export function HomeClient({
                   </div>
                 </div>
 
-                {/* Cards Grid: 6 Balanced Cards by default with View All toggle */}
+                {/* Cards View: Horizontal Scroll Shelf by default (or 6-card paged) + View All Grid */}
                 {filteredProducts.length > 0 ? (
                   <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 grid-auto-rows-fr">
-                      {(showAllProducts ? filteredProducts : filteredProducts.slice(0, 6)).map((product) => {
-                        const key = product.asin || product.name;
-                        const isCompared = comparedProducts.some(
-                          (p) => (p.asin || p.name) === key
-                        );
+                    {!showAllProducts ? (
+                      <div className="relative">
+                        <div className="flex items-center justify-between mb-4">
+                          <span className="text-[11px] font-medium text-[#9A9282]">
+                            Scroll horizontally or use arrows to browse ({Math.min((productPage + 1) * 6, filteredProducts.length)} of {filteredProducts.length})
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                productScrollRef.current?.scrollBy({ left: -360, behavior: "smooth" });
+                                setProductPage((p) => Math.max(0, p - 1));
+                              }}
+                              className="p-2 rounded-full bg-[#FFFFFF] hover:bg-[#FAF5E9] border border-[#DDD3C0] text-[#26231E] hover:border-[#A68A56] transition-colors shadow-2xs"
+                              aria-label="Scroll products left"
+                            >
+                              <ChevronLeft className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                productScrollRef.current?.scrollBy({ left: 360, behavior: "smooth" });
+                                setProductPage((p) =>
+                                  (p + 1) * 6 < filteredProducts.length ? p + 1 : 0
+                                );
+                              }}
+                              className="p-2 rounded-full bg-[#FFFFFF] hover:bg-[#FAF5E9] border border-[#DDD3C0] text-[#26231E] hover:border-[#A68A56] transition-colors shadow-2xs"
+                              aria-label="Scroll products right"
+                            >
+                              <ChevronRight className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
 
-                        return (
-                          <ProductCard
-                            key={key}
-                            product={product}
-                            isCompared={isCompared}
-                            onToggleCompare={handleToggleCompare}
-                            onAskAi={(p) =>
-                              handleOpenAi(`Tell me about the pros and cons of ${p.name}`)
-                            }
-                            onQuickView={(p) => setQuickViewProduct(p)}
-                          />
-                        );
-                      })}
-                    </div>
+                        <div
+                          ref={productScrollRef}
+                          className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth"
+                        >
+                          {filteredProducts.slice(0, 36).map((product) => {
+                            const key = product.asin || product.name;
+                            const isCompared = comparedProducts.some(
+                              (p) => (p.asin || p.name) === key
+                            );
+
+                            return (
+                              <div
+                                key={key}
+                                className="flex-[0_0_85%] sm:flex-[0_0_48%] lg:flex-[0_0_31.5%] min-w-0 snap-start"
+                              >
+                                <ProductCard
+                                  product={product}
+                                  isCompared={isCompared}
+                                  onToggleCompare={handleToggleCompare}
+                                  onAskAi={(p) =>
+                                    handleOpenAi(`Tell me about the pros and cons of ${p.name}`)
+                                  }
+                                  onQuickView={(p) => setQuickViewProduct(p)}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 grid-auto-rows-fr">
+                        {filteredProducts.map((product) => {
+                          const key = product.asin || product.name;
+                          const isCompared = comparedProducts.some(
+                            (p) => (p.asin || p.name) === key
+                          );
+
+                          return (
+                            <ProductCard
+                              key={key}
+                              product={product}
+                              isCompared={isCompared}
+                              onToggleCompare={handleToggleCompare}
+                              onAskAi={(p) =>
+                                handleOpenAi(`Tell me about the pros and cons of ${p.name}`)
+                              }
+                              onQuickView={(p) => setQuickViewProduct(p)}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
 
                     {/* View All Products Toggle Button */}
                     {filteredProducts.length > 6 && (

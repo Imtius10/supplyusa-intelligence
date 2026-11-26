@@ -316,24 +316,32 @@ ${articleContext}`;
   const isPureClarifyingQuestion =
     reply.trim().endsWith("?") &&
     !context.products.some((product) => isProductMentioned(product, reply));
-  const recommendedProducts =
+  const seenRecommendedNames = new Set<string>();
+  const recommendedProducts = (
     needsUseCaseClarification || isPureClarifyingQuestion
       ? []
-      : context.products
-        .filter((product) => isProductMentioned(product, reply))
-        .map((product) => {
-          if (product.specs?.Price) return product;
-          const sourcePriceCeiling = getSourcePriceCeiling(product);
-          return sourcePriceCeiling
-            ? {
-                ...product,
-                specs: {
-                  ...product.specs,
-                  Price: `Guide: under $${sourcePriceCeiling}; current price unlisted`,
-                },
-              }
-            : product;
-        });
+      : context.products.filter((product) => isProductMentioned(product, reply))
+  )
+    .filter((product) => {
+      const norm = (product.name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      if (!norm || seenRecommendedNames.has(norm)) return false;
+      seenRecommendedNames.add(norm);
+      return true;
+    })
+    .slice(0, 3)
+    .map((product) => {
+      if (product.specs?.Price) return product;
+      const sourcePriceCeiling = getSourcePriceCeiling(product);
+      return sourcePriceCeiling
+        ? {
+            ...product,
+            specs: {
+              ...product.specs,
+              Price: `Guide: under $${sourcePriceCeiling}; current price unlisted`,
+            },
+          }
+        : product;
+    });
   const noProductMatch =
     !needsUseCaseClarification &&
     !isPureClarifyingQuestion &&
