@@ -2,6 +2,11 @@ import fs from "node:fs";
 import http from "node:http";
 import { Embeddings } from "@langchain/core/embeddings";
 
+interface OllamaEmbeddingResponse {
+  embeddings?: number[][];
+  error?: string;
+}
+
 export class OllamaEmbeddingsProvider extends Embeddings {
   model: string;
   socketPath: string;
@@ -16,7 +21,7 @@ export class OllamaEmbeddingsProvider extends Embeddings {
     this.port = fields.port || parseInt(process.env.OLLAMA_PORT || "11434", 10);
   }
 
-  private async _request(path: string, payload: unknown): Promise<any> {
+  private async _request(path: string, payload: unknown): Promise<OllamaEmbeddingResponse> {
     const postData = JSON.stringify(payload);
 
     return new Promise((resolve, reject) => {
@@ -47,7 +52,7 @@ export class OllamaEmbeddingsProvider extends Embeddings {
         res.on("data", (chunk) => (body += chunk));
         res.on("end", () => {
           try {
-            const parsed = JSON.parse(body);
+            const parsed = JSON.parse(body) as OllamaEmbeddingResponse;
             if (res.statusCode && res.statusCode >= 400) {
               return reject(new Error(parsed.error || `HTTP ${res.statusCode}`));
             }
@@ -73,14 +78,34 @@ export class OllamaEmbeddingsProvider extends Embeddings {
       model: this.model,
       input: documents,
     });
-    return res.embeddings || [];
+    if (
+      !Array.isArray(res.embeddings) ||
+      res.embeddings.length !== documents.length ||
+      res.embeddings.some(
+        (embedding) =>
+          !Array.isArray(embedding) ||
+          embedding.length === 0 ||
+          embedding.some((value) => !Number.isFinite(value))
+      )
+    ) {
+      throw new Error("Ollama returned an invalid embedding response");
+    }
+    return res.embeddings;
   }
 
   async embedQuery(document: string): Promise<number[]> {
-    const res = await this._request("/api/embeddings", {
+    const res = await this._request("/api/embed", {
       model: this.model,
-      prompt: document,
+      input: [document],
     });
-    return res.embedding || [];
+    const [embedding] = res.embeddings || [];
+    if (
+      !embedding ||
+      embedding.length === 0 ||
+      embedding.some((value) => !Number.isFinite(value))
+    ) {
+      throw new Error("Ollama returned an invalid query embedding");
+    }
+    return embedding;
   }
 }

@@ -20,28 +20,26 @@ export function BrandStory() {
 
             <Reveal delay={0.1}>
               <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-[#26231E] font-serif-heading leading-[1.12]">
-                Testing Without Compromise: The{" "}
+                Choose with clarity. The{" "}
                 <span className="font-normal italic text-[#A68A56]">
                   SupplyUSA
                 </span>{" "}
-                Standard.
+                Shopping Advisor.
               </h2>
             </Reveal>
 
             <Reveal delay={0.2}>
               <p className="mt-6 text-sm sm:text-base text-[#5E5849] leading-[1.75] font-light">
-                In an era crowded with sponsored product placements and automated promotional listings,
-                SupplyUSA was founded on a singular commitment: absolute consumer clarity. Every editorial
-                buying guide is independently researched, rigorously evaluated against standard criteria,
-                and tested for daily reliability.
+                SupplyUSA&apos;s editorial buying guides bring product information together to help shoppers
+                understand available options, relevant features, and trade-offs.
               </p>
             </Reveal>
 
             <Reveal delay={0.3}>
               <p className="mt-4 text-sm sm:text-base text-[#5E5849] leading-[1.75] font-light">
-                Elena, our personal shopping advisor, is grounded directly in our laboratory data and 258 verified
-                consumer reviews. She does not formulate fictional specifications or prioritize paid
-                partnerships. You receive unbiased, transparent recommendations designed to last.
+                Elena uses retrieved SupplyUSA product records and buying guides to answer questions.
+                Recommendations include only details available in those sources, and the assistant calls
+                out when a requested detail is missing.
               </p>
             </Reveal>
 
@@ -50,10 +48,10 @@ export function BrandStory() {
               <div className="flex flex-col">
                 <Award className="h-5 w-5 text-[#A68A56] mb-2" />
                 <h4 className="font-semibold text-xs uppercase tracking-wider text-[#26231E]">
-                  100% Unbiased
+                  Source-aware
                 </h4>
                 <p className="text-xs text-[#9A9282] mt-1">
-                  Zero paid brand placement influence.
+                  Answers use matching SupplyUSA product records and guides.
                 </p>
               </div>
 
@@ -63,17 +61,17 @@ export function BrandStory() {
                   Grounded Data
                 </h4>
                 <p className="text-xs text-[#9A9282] mt-1">
-                  Strictly verified against tested catalogs.
+                  Missing details are called out instead of guessed.
                 </p>
               </div>
 
               <div className="flex flex-col">
                 <HeartHandshake className="h-5 w-5 text-[#A68A56] mb-2" />
                 <h4 className="font-semibold text-xs uppercase tracking-wider text-[#26231E]">
-                  Reader Supported
+                  Affiliate links
                 </h4>
                 <p className="text-xs text-[#9A9282] mt-1">
-                  Transparent affiliate commissions at no extra cost.
+                  Some retailer links may earn SupplyUSA a commission.
                 </p>
               </div>
             </div>
@@ -85,14 +83,14 @@ export function BrandStory() {
               <div className="relative rounded-3xl bg-gradient-to-tr from-[#FAF5E9] to-[#FFFFFF] p-8 border border-[#ECE5D6] shadow-[0_8px_32px_rgba(38,35,30,0.05)]">
                 <div className="rounded-2xl border border-[#ECE5D6] bg-white p-6 shadow-xs">
                   <span className="text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B]">
-                    ✦ Quality Assurance Certificate
+                    ✦ Elena&apos;s shopping workflow
                   </span>
                   <h3 className="mt-3 text-2xl font-serif-heading font-light text-[#26231E]">
-                    &ldquo;If a product fails our durability protocol, it never enters our catalog.&rdquo;
+                    Retrieve relevant records. Compare supported details. Share useful guides and retailer links.
                   </h3>
                   <div className="mt-6 pt-4 border-t border-[#ECE5D6] flex items-center justify-between text-xs text-[#9A9282]">
-                    <span>SupplyUSA Editorial Board</span>
-                    <span className="font-mono text-[10px]">VERIFIED 2026</span>
+                    <span>SupplyUSA Product Research</span>
+                    <span className="font-mono text-[10px]">RAG + AI</span>
                   </div>
                 </div>
               </div>

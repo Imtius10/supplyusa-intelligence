@@ -6,10 +6,10 @@
 [![Three.js](https://img.shields.io/badge/Three.js-R3F%20%2B%20Drei-orange?style=for-the-badge&logo=three.js)](https://threejs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18.7%20%2B%20pgvector-336791?style=for-the-badge&logo=postgresql)](https://github.com/pgvector/pgvector)
 [![LangChain](https://img.shields.io/badge/LangChain-v1.5-1C3C3C?style=for-the-badge&logo=langchain)](https://www.langchain.com/)
-[![Ollama](https://img.shields.io/badge/Ollama-Qwen%202.5%203B-white?style=for-the-badge&logo=ollama)](https://ollama.ai/)
+[![Ollama](https://img.shields.io/badge/Ollama-Qwen3%208B-white?style=for-the-badge&logo=ollama)](https://ollama.ai/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict%20Mode-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 
-An enterprise-grade redesign of **SupplyUSA**, combining a boutique luxury aesthetic (Warm Linen `#FAF5E9`, Muted Gold `#A68A56`, Obsidian `#26231E`), an uncluttered **React Three Fiber 3D sculptural kinetic centerpiece**, and an independent **editorial shopping advisory (*Elena*)**. Grounded strictly in **258 verified editorial guides** and **1,532 indexed catalog documents** across 12 consumer departments.
+An editorial redesign of **SupplyUSA**, combining a warm linen and muted gold visual system, a React Three Fiber centerpiece, and Elena, a shopping advisor grounded in SupplyUSA product records and buying guides. The indexed catalog is built from the site's scraped product and article data; current counts can be checked with `pnpm db:inspect`.
 
 ---
 
@@ -27,14 +27,17 @@ An enterprise-grade redesign of **SupplyUSA**, combining a boutique luxury aesth
 
 ## ✦ Key Highlights & Innovations
 
-* **Bespoke Luxury Visual Language**: Custom 8-point geometric horological hallmark stars (`HallmarkIcon`) replacing generic cartoon emoji sparkles (`✨`), ivory-linen palettes, and clean, high-contrast visible borders across all 12 departments.
-* **Elena Personal Shopping Advisory**: Grounded personal shopping advisor (*"Ask Elena for Advice"*) with zero generic AI buzzwords or hallucinated specifications, synthesizing verified laboratory pros, cons, and direct affiliate links.
-* **Balanced 6-Card Grid with View All Toggle**: Main Catalog, Curated Departments, and Featured Buying Guides all display 6 cards by default in a balanced 3-column layout, with smooth 1-click "View All / Show Less" luxury toggles.
-* **Minimalist & Aesthetic 3D Centerpiece**: A serene, sculptural Elena advisory jewel in brushed champagne gold and porcelain with sinusoidal breathing, mouse parallax, and soft warm contact shadows (completely removed camera view switcher boxes and cluttered orbiting items).
+* **SupplyUSA Brand Identity & Dark/Light Mode**: Custom two-tone ribbon `S` mark (`SupplyUsaLogo`) and matching favicon (`icon.svg`), paired with a persistent Light (Ivory Linen) / Dark (Warm Obsidian) theme toggler in the header with zero-flicker initialization.
+* **Bespoke Editorial Visual Language**: Custom 8-point geometric horological hallmark stars (`HallmarkIcon`) replacing generic emoji sparkles (`✨`), warm linen & obsidian palettes, and clean high-contrast borders across all 12 departments.
+* **Elena Personal Shopping Advisory**: Natural-language shopping help using retrieved product and article records, with available specifications, pros, cons, guide links, and Amazon affiliate links (`example-07`), plus contextual thinking states (*"Let's think what suits your budget/needs best..."*).
+* **Use-Case-First Clarification & Budget Filtering**: Automatically asks one focused use-case question when a shopper names a product without stating how they'll use it (laptops, air purifiers, headphones, smartphones, cookware, home appliances), then recommends 2–3 matching picks while enforcing budget ceilings (including `"within $800"` / `"under $500"`).
+* **Balanced 6-Card Grid with View All Toggle**: Main Catalog, Curated Departments, and Featured Buying Guides all display 6 cards by default in a balanced 3-column layout, with smooth 1-click "View All / Show Less" toggles.
+* **Minimalist & Aesthetic 3D Centerpiece**: A serene, sculptural Elena advisory jewel in brushed champagne gold and porcelain with sinusoidal breathing, mouse parallax, and soft warm contact shadows.
 * **Auto-Moving Horizontal Department Carousel**: Continuous silky marquee gliding across all departments with native mouse wheel horizontal scrolling, click-and-drag panning, and 1-click header expansion into a full horizontal showcase.
-* **0.5-Second Intentional Hover Delay**: Cards smoothly lengthen to reveal micro-specs, advantages, and quick buy buttons only after a deliberate 500ms hover, preventing accidental grid jumping.
-* **Multi-Turn Context Resolution**: Solves complex conversational follow-ups (*"suggest some"*, *"how loud is it?"*, *"what about under $500"*) by dynamically rewriting queries with previous intent memory.
-* **Guaranteed In-Chat Product Cards**: Recommendations are coupled with interactive cards featuring verified specs, lab strengths, limitations, and Amazon affiliate action buttons (`supplyusa0b-20`).
+* **0.5-Second Intentional Hover Delay**: Cards smoothly expand to reveal micro-specs, advantages, and quick buy buttons only after a deliberate 500ms hover, preventing accidental grid jumping.
+* **Multi-Turn Context Resolution**: Solves conversational follow-ups (*"suggest some"*, *"how loud is it?"*, *"within $800"*) by dynamically rewriting queries with previous intent memory.
+* **Evidence-led Product Cards**: Product cards are attached only when the model recommends a retrieved product. Missing details are not filled with invented prices or specifications; when no suitable record is found, the assistant can offer a clearly labeled Amazon search link using `example-07`.
+* **RAG-powered Shopping Quiz**: Quiz answers are sent through the same retrieval-and-model path as chat, using the selected category, goal, and budget.
 
 ---
 
@@ -46,8 +49,8 @@ Your scraped articles and evaluated products exist in two synchronized tiers:
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │ Tier 1: Raw Scraped Artifacts on Disk (JSONL)                                    │
-│ • Products:  apps/api/data/products.jsonl  (1,538 raw scraped products)         │
-│ • Articles:  apps/api/data/articles.jsonl  (258 editorial buying guides)         │
+│ • Products:  apps/api/data/products.jsonl  (scraped product records)             │
+│ • Articles:  apps/api/data/articles.jsonl  (scraped editorial guides)             │
 └────────────────────────────────────────┬─────────────────────────────────────────┘
                                          │
                                          ▼ (pnpm db:ingest or pnpm scrape:db)
@@ -56,7 +59,7 @@ Your scraped articles and evaluated products exist in two synchronized tiers:
 │ • Physical Storage Directory: /home/imtus/Projects/supplyusa/.pgdata             │
 │ • Database Name: supplyusa                                                       │
 │ • Port: 5433 (Socket: /tmp/.s.PGSQL.5433 or TCP localhost:5433)                  │
-│ • Table: public.documents (1,532 indexed records)                                │
+│ • Table: public.documents (product and article records; counts vary by ingestion) │
 │ • Vector Index: 768-dimensional nomic-embed-text HNSW vector index               │
 │ • Lexical Index: GIN index over English tsvector                                 │
 └──────────────────────────────────────────────────────────────────────────────────┘
@@ -108,11 +111,11 @@ psql -p 5433 -d supplyusa -c "SELECT id, title, category, metadata->>'price' as 
 ┌─────────┬───────────┬───────┐
 │ (index) │ doc_type  │ count │
 ├─────────┼───────────┼───────┤
-│ 0       │ 'product' │ 1274  │
+│ 0       │ 'product' │ 1272  │
 │ 1       │ 'article' │ 258   │
-│ 2       │ (total)   │ 1532  │
+│ 2       │ (total)   │ 1530  │
 └─────────┴───────────┴───────┘
-Total Indexed Records in PostgreSQL: 1532
+Total Indexed Records in PostgreSQL: 1530
 
 🏷️  Top Product Departments in PostgreSQL:
 Home & Garden: 393 | Tech & Gadgets: 184 | Health & Lifestyle: 183 | Kitchen: 125 | Gifts: 109...

@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
 import { motion, useSpring, useMotionValue } from "framer-motion";
 
 export function CustomCursor() {
-  const [mounted, setMounted] = useState(false);
-  const [isTouch, setIsTouch] = useState(false);
+  const isTouch = useSyncExternalStore(
+    () => () => {},
+    () => typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0),
+    () => false
+  );
 
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
@@ -15,13 +18,7 @@ export function CustomCursor() {
   const smoothY = useSpring(cursorY, springConfig);
 
   useEffect(() => {
-    // Detect touch device
-    if ("ontouchstart" in window || navigator.maxTouchPoints > 0) {
-      setIsTouch(true);
-      return;
-    }
-
-    setMounted(true);
+    if (isTouch) return;
 
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
@@ -30,9 +27,9 @@ export function CustomCursor() {
 
     window.addEventListener("mousemove", moveCursor);
     return () => window.removeEventListener("mousemove", moveCursor);
-  }, [cursorX, cursorY]);
+  }, [cursorX, cursorY, isTouch]);
 
-  if (!mounted || isTouch) return null;
+  if (isTouch) return null;
 
   return (
     <motion.div

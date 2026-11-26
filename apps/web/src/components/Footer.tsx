@@ -1,6 +1,6 @@
 import React from "react";
-import Link from "next/link";
 import { ShieldCheck, Cpu } from "lucide-react";
+import { SupplyUsaLogo } from "./ui/SupplyUsaLogo";
 
 export function Footer() {
   return (
@@ -9,33 +9,28 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 pb-16 border-b border-[#ECE5D6]">
           {/* Brand Info */}
           <div className="md:col-span-2 space-y-5">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-light text-[#26231E] tracking-tight font-serif-heading">
-                Supply
-              </span>
-              <span className="text-2xl font-normal italic text-[#A68A56] font-serif-heading">
-                USA
-              </span>
-              <span className="ml-2 rounded-sm bg-[#FFFFFF] px-2 py-0.5 text-[9px] font-sans font-semibold tracking-[0.16em] uppercase text-[#A68A56] border border-[#ECE5D6]">
+            <div className="flex items-center gap-3 flex-wrap">
+              <SupplyUsaLogo size="md" showTagline />
+              <span className="ml-1 rounded-sm bg-[#FFFFFF] px-2 py-0.5 text-[9px] font-sans font-semibold tracking-[0.16em] uppercase text-[#A68A56] border border-[#ECE5D6]">
                 Editorial Grounded
               </span>
             </div>
 
             <p className="max-w-md text-[#5E5849] leading-[1.7] text-xs">
               SupplyUSA is an independent consumer research publisher and intelligent shopping
-              advisory. We do not sell products directly. Elena, our personal advisor, and our editorial
-              guides help visitors discover, compare, and choose products through 100% verified,
-              tested editorial data without promotional bias or invented specifications.
+              advisor. We do not sell products directly. Elena and our editorial guides help visitors
+              discover and compare products using available SupplyUSA sources, and call out when
+              requested details are not available.
             </p>
 
             <div className="flex flex-wrap items-center gap-6 text-xs text-[#26231E] pt-2">
               <span className="inline-flex items-center gap-1.5 text-[#5E5849]">
                 <ShieldCheck className="h-4 w-4 text-[#A68A56]" />
-                <span className="tracking-wide">Verified Editorial Standards</span>
+                <span className="tracking-wide">Editorial Research & Product Guides</span>
               </span>
               <span className="inline-flex items-center gap-1.5 text-[#5E5849]">
                 <Cpu className="h-4 w-4 text-[#A68A56]" />
-                <span className="tracking-wide">Anti-Hallucination Guardrails</span>
+                <span className="tracking-wide">Source-aware recommendations</span>
               </span>
             </div>
           </div>
@@ -48,27 +43,27 @@ export function Footer() {
             <ul className="space-y-2.5">
               <li>
                 <a href="#products" className="text-[#5E5849] hover:text-[#A68A56] transition-colors">
-                  Tech & Gadgets (147 picks)
+                  Tech & Gadgets
                 </a>
               </li>
               <li>
                 <a href="#products" className="text-[#5E5849] hover:text-[#A68A56] transition-colors">
-                  Home & Living (388 picks)
+                  Home & Living
                 </a>
               </li>
               <li>
                 <a href="#products" className="text-[#5E5849] hover:text-[#A68A56] transition-colors">
-                  Culinary Essentials (117 picks)
+                  Culinary Essentials
                 </a>
               </li>
               <li>
                 <a href="#products" className="text-[#5E5849] hover:text-[#A68A56] transition-colors">
-                  Wellness & Health (122 picks)
+                  Wellness & Health
                 </a>
               </li>
               <li>
                 <a href="#products" className="text-[#5E5849] hover:text-[#A68A56] transition-colors">
-                  Baby & Kids Care (62 picks)
+                  Baby & Kids Care
                 </a>
               </li>
             </ul>
@@ -87,14 +82,8 @@ export function Footer() {
               </li>
               <li>
                 <a href="#guides" className="text-[#5E5849] hover:text-[#A68A56] transition-colors">
-                  258 Tested Buying Guides
+                  SupplyUSA buying guides
                 </a>
-              </li>
-              <li>
-                <span className="text-[#9A9282]">Amazon Tag: supplyusa0b-20</span>
-              </li>
-              <li>
-                <span className="text-[#9A9282]">Edge CDN Architecture</span>
               </li>
             </ul>
           </div>
@@ -108,7 +97,7 @@ export function Footer() {
             may earn an affiliate commission at no additional cost to you.
           </p>
           <p>
-            © {new Date().getFullYear()} SupplyUSA. All rights reserved. Designed in Refined Ivory & Linen with Next.js & Grounded Advisory Architecture.
+            © {new Date().getFullYear()} SupplyUSA. All rights reserved.
           </p>
         </div>
       </div>

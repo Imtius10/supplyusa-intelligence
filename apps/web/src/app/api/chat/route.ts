@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { executeLangChainRag } from "@/lib/rag/langchain-rag";
+import { executeRagChat } from "@/lib/rag/execute-chat";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -20,36 +20,44 @@ export async function POST(req: Request) {
       );
     }
 
-    const userQuery = lastUserMessage.content.trim();
-
-    // If an external SupplyUSA API backend is running (process.env.API_URL or port 5000), prefer it
-    const apiUrl = process.env.API_URL || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:5000" : null);
+    const apiUrl =
+      process.env.API_URL ||
+      (process.env.NODE_ENV === "development" ? "http://127.0.0.1:5000" : null);
     if (apiUrl) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2000);
         const apiRes = await fetch(`${apiUrl}/api/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ messages }),
           signal: controller.signal,
         });
-        clearTimeout(timeoutId);
         if (apiRes.ok) {
-          const data = await apiRes.json();
-          return NextResponse.json(data);
+          const apiData = await apiRes.json();
+          if (
+            typeof apiData.reply === "string" &&
+            apiData.reply.trim() &&
+            typeof apiData.model === "string" &&
+            apiData.model.includes("(RAG + LangChain)")
+          ) {
+            return NextResponse.json(apiData);
+          }
         }
-      } catch {
-        // Fall back to direct LangChain RAG pipeline
+      } catch (error) {
+        console.warn("Configured chat API did not return a RAG response:", error);
+      } finally {
+        clearTimeout(timeoutId);
       }
     }
 
-    // Execute LangChain + PostgreSQL + pgvector + Ollama Qwen 3B pipeline with full conversation history
-    const ragResult = await executeLangChainRag(messages);
+    const ragResult = await executeRagChat(messages);
 
     return NextResponse.json({
       reply: ragResult.reply,
       products: ragResult.products,
+      guides: ragResult.guides,
+      amazonSearch: ragResult.amazonSearch,
       suggestedReplies: ragResult.suggestedReplies,
       model: ragResult.model,
       grounded: ragResult.grounded,

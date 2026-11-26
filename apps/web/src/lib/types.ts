@@ -61,6 +61,17 @@ export interface Article {
   comparison?: { caption: string | null; columns: string[]; rows: string[][] } | null;
 }
 
+export interface ShoppingGuideReference {
+  title: string;
+  url: string;
+  description?: string;
+}
+
+export interface AmazonSearchReference {
+  query: string;
+  url: string;
+}
+
 export interface CategorySummary {
   name: string;
   count: number;

@@ -22,7 +22,7 @@ export function FeaturedGuides({ guides, onAskAiGuide }: FeaturedGuidesProps) {
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF] px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#ECE5D6] mb-3">
               <BookOpen className="h-3 w-3 text-[#A68A56]" />
-              <span>Independent Editorial Standards</span>
+              <span>SupplyUSA Editorial Guides</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#26231E] font-serif-heading">
               Featured In-Depth Buying Guides
@@ -34,7 +34,7 @@ export function FeaturedGuides({ guides, onAskAiGuide }: FeaturedGuidesProps) {
         </div>
 
         {/* 6 Cards by default in 3-column responsive grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 grid-auto-rows-fr">
           {displayedGuides.map((guide, idx) => (
             <GuideCard key={guide.slug || idx} guide={guide} onAskAi={onAskAiGuide} />
           ))}
@@ -75,7 +75,7 @@ function GuideCard({ guide, onAskAi }: { guide: Article; onAskAi?: (guide: Artic
       href={liveUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#ECE5D6] bg-[#FFFFFF] p-6 sm:p-7 shadow-[0_2px_12px_rgba(38,35,30,0.04)] transition-all duration-500 ease-out hover:scale-[1.03] hover:-translate-y-2 hover:rounded-[36px] hover:bg-[#FAF6EE] hover:border-[#A68A56] hover:shadow-[0_20px_40px_-12px_rgba(38,35,30,0.12),0_0_0_1.5px_rgba(166,138,86,0.35)]"
+      className="group h-full flex flex-col justify-between overflow-hidden rounded-2xl border border-[#ECE5D6] bg-[#FFFFFF] p-6 sm:p-7 shadow-[0_2px_12px_rgba(38,35,30,0.04)] transition-all duration-500 ease-out hover:scale-[1.03] hover:-translate-y-2 hover:rounded-[36px] hover:bg-[#FAF6EE] hover:border-[#A68A56] hover:shadow-[0_20px_40px_-12px_rgba(38,35,30,0.12),0_0_0_1.5px_rgba(166,138,86,0.35)]"
     >
       <div>
         {/* Hero image container */}
@@ -107,7 +107,7 @@ function GuideCard({ guide, onAskAi }: { guide: Article; onAskAi?: (guide: Artic
 
         {/* Title and metadata */}
         <div className="mt-5">
-          <div className="flex items-center gap-3 text-xs text-[#9A9282] mb-2 font-medium">
+          <div className="flex min-h-4 items-center gap-3 text-xs text-[#9A9282] mb-2 font-medium">
             {guide.readMinutes && (
               <span className="flex items-center gap-1">
                 <Clock className="h-3 w-3 text-[#A68A56]" />
@@ -122,7 +122,7 @@ function GuideCard({ guide, onAskAi }: { guide: Article; onAskAi?: (guide: Artic
             )}
           </div>
 
-          <h3 className="text-xl font-normal font-serif-heading text-[#26231E] group-hover:text-[#8A6D3B] transition-colors duration-300 line-clamp-2 leading-snug">
+          <h3 className="text-xl font-normal font-serif-heading text-[#26231E] group-hover:text-[#8A6D3B] transition-colors duration-300 line-clamp-2 min-h-[2.75em] leading-snug">
             {guide.title}
           </h3>
         </div>

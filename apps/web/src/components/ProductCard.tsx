@@ -24,13 +24,9 @@ interface ProductCardProps {
   onQuickView?: (product: Product) => void;
 }
 
-function getProductPrice(p: Product): number {
-  if (p.specs?.["Price"]) {
-    const parsed = parseFloat(p.specs["Price"].replace(/[^0-9.]/g, ""));
-    if (!isNaN(parsed) && parsed > 0) return parsed;
-  }
-  const hash = p.name.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  return 49 + (hash % 120);
+function getProductPrice(p: Product): string | undefined {
+  const price = p.specs?.["Price"] || p.specs?.["price"];
+  return price?.trim() || undefined;
 }
 
 export function ProductCard({
@@ -72,7 +68,7 @@ export function ProductCard({
   const affiliateInfo = resolveProductAffiliate(product);
 
   const rankLabel =
-    product.label || (product.rank ? `Pick #${product.rank}` : "Top Pick");
+    product.label || (product.rank ? `Pick #${product.rank}` : "Product record");
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -86,7 +82,7 @@ export function ProductCard({
       onClick={() => onQuickView?.(product)}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`group relative flex flex-col justify-between overflow-hidden border p-5 shadow-[0_1px_3px_rgba(38,35,30,0.03)] transition-all duration-500 ease-out cursor-pointer ${
+      className={`group relative h-full flex flex-col justify-between overflow-hidden border p-5 shadow-[0_1px_3px_rgba(38,35,30,0.03)] transition-all duration-500 ease-out cursor-pointer ${
         isHovered
           ? "scale-[1.03] -translate-y-2 rounded-[36px] bg-[#FAF6EE] border-[#A68A56] shadow-[0_24px_48px_-12px_rgba(38,35,30,0.12),0_0_0_1.5px_rgba(166,138,86,0.35)]"
           : "rounded-2xl border-[#ECE5D6] bg-[#FFFFFF]"
@@ -151,7 +147,7 @@ export function ProductCard({
             <div className="flex flex-col items-center justify-center text-[#9A9282] p-2 text-center">
               <ShoppingBag className="h-6 w-6 text-[#A68A56]/50 mb-1" />
               <span className="text-[9px] uppercase tracking-wider text-[#8A6D3B]">
-                {product.category || "Tested Choice"}
+                {product.category || "Product record"}
               </span>
             </div>
           )}
@@ -167,33 +163,42 @@ export function ProductCard({
         {/* Short Default Info: Title + Regular-weight Price */}
         <div className="mt-3.5">
           <h3
-            className={`line-clamp-2 text-base font-normal font-serif-heading leading-tight transition-colors duration-300 ${
+            className={`line-clamp-2 min-h-[2.5em] text-base font-normal font-serif-heading leading-tight transition-colors duration-300 ${
               isHovered ? "text-[#8A6D3B]" : "text-[#26231E]"
             }`}
           >
             {product.name}
           </h3>
 
-          <div className="mt-1.5 flex items-center justify-between text-xs text-[#5E5849]">
-            <span className="font-sans font-medium text-[#26231E]">
-              ${price}
-            </span>
-            <span className="text-[10px] text-[#9A9282] uppercase tracking-wider">
-              {product.bestFor ? "Tested Best" : "Editor Choice"}
-            </span>
+          {/* Price row always occupies the same height so every card's internal layout matches */}
+          <div className="mt-1.5 flex min-h-[1.25em] items-center justify-between gap-2 text-xs text-[#5E5849]">
+            {price && (
+              <span className="shrink-0 font-sans font-medium text-[#26231E]">
+                {price}
+              </span>
+            )}
+            {product.bestFor && (
+              <span className="ml-auto min-w-0 truncate text-[10px] text-[#9A9282] uppercase tracking-wider">
+                {product.bestFor}
+              </span>
+            )}
           </div>
         </div>
 
-        {/* HOVER EXPANDABLE EXTRA INFO: Starts lengthening smoothly after 0.3s delay */}
+        {/* HOVER REVEAL OVERLAY: absolutely positioned so the card's outer height never changes on hover */}
         <div
-          className={`overflow-hidden transition-all duration-500 ease-out ${
-            isHovered ? "max-h-[320px] opacity-100 mt-1" : "max-h-0 opacity-0"
+          className={`absolute inset-x-0 bottom-0 z-10 overflow-hidden bg-[#FAF6EE] px-5 pb-5 pt-1 transition-all duration-500 ease-out ${
+            isHovered
+              ? "max-h-[320px] translate-y-0 opacity-100"
+              : "max-h-0 translate-y-full opacity-0 pointer-events-none"
           }`}
         >
           {/* Summary verdict */}
-          <p className="mt-3 text-[11px] leading-[1.6] text-[#5E5849] line-clamp-2 font-light border-t border-[#ECE5D6]/70 pt-2.5">
-            {product.summary || product.description?.[0] || "Laboratory tested for performance and reliability."}
-          </p>
+          {(product.summary || product.description?.[0]) && (
+            <p className="mt-3 text-[11px] leading-[1.6] text-[#5E5849] line-clamp-2 font-light border-t border-[#ECE5D6]/70 pt-2.5">
+              {product.summary || product.description?.[0]}
+            </p>
+          )}
 
           {/* Micro Specs */}
           {product.highlights?.length > 0 && (

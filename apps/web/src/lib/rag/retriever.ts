@@ -1,9 +1,10 @@
 import { getAllProducts, getAllArticles } from "../server-data";
-import type { Product, Article } from "../types";
+import type { Product, ShoppingGuideReference } from "../types";
 
 export interface RetrievedContext {
   products: Product[];
   editorialSnippets: string[];
+  guides: ShoppingGuideReference[];
   detectedCategory?: string;
   detectedBudget?: number;
 }
@@ -96,11 +97,19 @@ export function retrieveShoppingContext(query: string, maxProducts = 3): Retriev
 
   // 4. Retrieve matching editorial guidance snippets and FAQs from articles
   const editorialSnippets: string[] = [];
+  const guides: ShoppingGuideReference[] = [];
   for (const art of allArticles) {
     const artText = (art.title + " " + (art.description || "")).toLowerCase();
     const hasMatch = terms.some((t) => artText.includes(t));
 
     if (hasMatch) {
+      if (art.url) {
+        guides.push({
+          title: art.title,
+          url: art.url,
+          ...(art.description ? { description: art.description } : {}),
+        });
+      }
       if (art.description) {
         editorialSnippets.push(`Editorial Guide: "${art.title}" — ${art.description}`);
       }
@@ -109,13 +118,14 @@ export function retrieveShoppingContext(query: string, maxProducts = 3): Retriev
           editorialSnippets.push(`Testing FAQ: Q: ${faq.question} | A: ${faq.answer}`);
         }
       }
-      if (editorialSnippets.length >= 3) break;
+      if (guides.length >= 3 || editorialSnippets.length >= 3) break;
     }
   }
 
   return {
     products: finalProducts,
     editorialSnippets,
+    guides,
     detectedBudget,
   };
 }

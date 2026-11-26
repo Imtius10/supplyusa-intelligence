@@ -129,7 +129,7 @@ export function ComparisonSection({
                     className="btn-secondary py-2 text-[10px]"
                   >
                     <HallmarkIcon className="h-3.5 w-3.5 text-[#A68A56]" />
-                    <span>Elena's Comparative Verdict</span>
+                    <span>Elena&apos;s Comparative Verdict</span>
                   </button>
                 )}
 
@@ -215,7 +215,7 @@ export function ComparisonSection({
                     </td>
                     {comparedProducts.map((p) => (
                       <td key={p.asin || p.name} className="p-4 align-top text-[#5E5849] leading-[1.6]">
-                        {p.bestFor || p.label || "General all-around usage"}
+                        {p.bestFor || p.label || "Not specified in the available product record"}
                       </td>
                     ))}
                   </tr>
@@ -237,7 +237,7 @@ export function ComparisonSection({
                             ))}
                           </ul>
                         ) : (
-                          <span className="text-[#9A9282] italic">Solid overall durability</span>
+                          <span className="text-[#9A9282] italic">Not specified in the available product record</span>
                         )}
                       </td>
                     ))}
@@ -260,7 +260,7 @@ export function ComparisonSection({
                             ))}
                           </ul>
                         ) : (
-                          <span className="text-[#9A9282] italic">None reported in testing</span>
+                          <span className="text-[#9A9282] italic">Not specified in the available product record</span>
                         )}
                       </td>
                     ))}
@@ -276,7 +276,7 @@ export function ComparisonSection({
                     </td>
                     {comparedProducts.map((p) => (
                       <td key={p.asin || p.name} className="p-4 align-top text-[#5E5849] leading-[1.6]">
-                        {p.drawback || p.buyingAdvice || "Check specific room/space requirements."}
+                        {p.drawback || p.buyingAdvice || "Not specified in the available product record"}
                       </td>
                     ))}
                   </tr>

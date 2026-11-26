@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { X, Check, ArrowRight, ExternalLink } from "lucide-react";
 import { HallmarkIcon } from "./ui/HallmarkIcon";
 import type { Product } from "../lib/types";
@@ -9,46 +10,66 @@ import { resolveProductAffiliate } from "../lib/affiliate";
 interface AiShoppingQuizModalProps {
   isOpen: boolean;
   onClose: () => void;
-  products: Product[];
-  onSelectProduct?: (product: Product) => void;
 }
 
 export function AiShoppingQuizModal({
   isOpen,
   onClose,
-  products,
-  onSelectProduct,
 }: AiShoppingQuizModalProps) {
   const [step, setStep] = useState(1);
   const [categoryChoice, setCategoryChoice] = useState("Tech");
   const [primaryGoal, setPrimaryGoal] = useState("Best value for money");
   const [budgetTier, setBudgetTier] = useState("Budget (<$200)");
   const [results, setResults] = useState<Product[]>([]);
+  const [reply, setReply] = useState("");
+  const [guides, setGuides] = useState<{ title: string; url: string }[]>([]);
+  const [amazonSearch, setAmazonSearch] = useState<{ query: string; url: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   if (!isOpen) return null;
 
-  const handleFinish = () => {
-    const filtered = products
-      .filter((p) => {
-        if (categoryChoice === "Tech") {
-          return p.category === "Tech & Gadgets" || p.name.toLowerCase().includes("laptop");
-        }
-        if (categoryChoice === "Home") {
-          return (
-            p.category === "Home & Garden" ||
-            p.name.toLowerCase().includes("purifier") ||
-            p.name.toLowerCase().includes("heater")
-          );
-        }
-        if (categoryChoice === "Kitchen") {
-          return p.category === "Kitchen" || p.name.toLowerCase().includes("skillet");
-        }
-        return true;
-      })
-      .slice(0, 3);
+  const handleFinish = async () => {
+    const category =
+      categoryChoice === "Tech"
+        ? "Tech & Gadgets"
+        : categoryChoice === "Home"
+          ? "Home & Garden"
+          : "Kitchen";
+    const budget =
+      budgetTier === "Budget (<$200)"
+        ? "under $200"
+        : budgetTier === "Mid-Range ($200 - $600)"
+          ? "between $200 and $600"
+          : "at least $600";
+    const query = `Help me choose a ${category} product. My priority is ${primaryGoal}. My budget is ${budget}. Use matching SupplyUSA research, ask one focused follow-up if needed, and do not guess missing product facts.`;
 
-    setResults(filtered.length > 0 ? filtered : products.slice(0, 3));
-    setStep(4);
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", content: query }] }),
+      });
+      const data = await response.json();
+      if (!response.ok || typeof data.reply !== "string" || !data.reply.trim()) {
+        throw new Error(data.error || "Shopping quiz request failed");
+      }
+      setReply(data.reply);
+      setResults(Array.isArray(data.products) ? data.products : []);
+      setGuides(Array.isArray(data.guides) ? data.guides : []);
+      setAmazonSearch(data.amazonSearch || null);
+      setStep(4);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Could not load grounded recommendations. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -181,42 +202,86 @@ export function AiShoppingQuizModal({
 
           {step === 4 && (
             <div className="space-y-4">
-              <div className="flex items-center gap-2 text-[#2e7d32] font-semibold text-sm">
-                <Check className="h-4 w-4" />
-                <span>Found {results.length} tailored recommendations for you:</span>
-              </div>
+              <p className="text-sm leading-relaxed text-[#5E5849]">{reply}</p>
+              {results.length > 0 && (
+                <div className="flex items-center gap-2 text-[#2e7d32] font-semibold text-sm">
+                  <Check className="h-4 w-4" />
+                  <span>{results.length} matching catalog recommendations:</span>
+                </div>
+              )}
+              {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {results.map((p) => {
-                  const affiliateInfo = resolveProductAffiliate(p);
+              {results.length === 0 && amazonSearch && (
+                <a
+                  href={amazonSearch.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#EAE2CE] px-4 py-2 text-sm text-[#8A6D3B] hover:bg-[#FAF5E9]"
+                >
+                  Search Amazon for “{amazonSearch.query}” <ExternalLink className="h-4 w-4" />
+                </a>
+              )}
 
-                  return (
-                    <div
-                      key={p.asin || p.name}
-                      className="rounded-2xl border border-[#EAE2CE] bg-white p-3.5 flex flex-col justify-between text-xs shadow-xs"
+              {guides.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {guides.map((guide) => (
+                    <a
+                      key={guide.url}
+                      href={guide.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs text-[#8A6D3B] underline underline-offset-2"
                     >
-                      <div>
-                        <div className="font-bold font-serif-heading text-sm text-[#2B2823] line-clamp-2">
-                          {p.name}
-                        </div>
-                        <p className="mt-1 text-[11px] text-[#7A7466] line-clamp-2">
-                          {p.summary || p.bestFor || "Top ranked pick in category."}
-                        </p>
-                      </div>
-                      <a
-                        href={affiliateInfo.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center justify-center gap-1 rounded-xl bg-[#8A6D3B] hover:bg-[#6F5630] py-1.5 text-white font-semibold text-xs transition-colors"
-                        title={`View on ${affiliateInfo.retailerName}`}
+                      {guide.title} <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              {results.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {results.map((p) => {
+                    const affiliateInfo = resolveProductAffiliate(p);
+                    return (
+                      <div
+                        key={p.asin || p.name}
+                        className="rounded-2xl border border-[#EAE2CE] bg-white p-3.5 flex flex-col justify-between text-xs shadow-xs"
                       >
-                        <span>View on {affiliateInfo.label}</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
-                  );
-                })}
-              </div>
+                        <div>
+                          {p.image?.src && (
+                            <Image
+                              src={p.image.src}
+                              alt={p.image.alt || p.name}
+                              width={320}
+                              height={160}
+                              className="mb-2 h-28 w-full rounded-lg object-contain"
+                            />
+                          )}
+                          <div className="font-bold font-serif-heading text-sm text-[#2B2823] line-clamp-2">
+                            {p.name}
+                          </div>
+                          <p className="mt-1 text-[11px] text-[#7A7466] line-clamp-3">
+                            {p.summary || p.bestFor || p.pros?.[0] || ""}
+                          </p>
+                          {p.specs?.Price && (
+                            <p className="mt-1 font-semibold text-[#2B2823]">{p.specs.Price}</p>
+                          )}
+                        </div>
+                        <a
+                          href={affiliateInfo.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 inline-flex items-center justify-center gap-1 rounded-xl bg-[#8A6D3B] hover:bg-[#6F5630] py-1.5 text-white font-semibold text-xs transition-colors"
+                          title={`View on ${affiliateInfo.retailerName}`}
+                        >
+                          <span>View on {affiliateInfo.label}</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -250,10 +315,11 @@ export function AiShoppingQuizModal({
             <button
               type="button"
               onClick={handleFinish}
+              disabled={loading}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#8A6D3B] hover:bg-[#6F5630] px-4 py-2 text-xs font-semibold text-white shadow-xs"
             >
-              <span>See Recommendations</span>
-              <HallmarkIcon className="h-3.5 w-3.5 text-white" />
+              <span>{loading ? "Finding matches…" : "See Recommendations"}</span>
+              <HallmarkIcon className={`h-3.5 w-3.5 text-white ${loading ? "animate-spin" : ""}`} />
             </button>
           )}
 

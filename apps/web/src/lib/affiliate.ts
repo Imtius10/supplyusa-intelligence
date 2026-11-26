@@ -20,7 +20,7 @@ export interface AffiliateLinkInfo {
   label: string;
 }
 
-const DEFAULT_AMAZON_TAG = "supplyusa0b-20";
+const DEFAULT_AMAZON_TAG = "example-07";
 
 /**
  * Validates whether a string is a legitimate 10-character Amazon ASIN.

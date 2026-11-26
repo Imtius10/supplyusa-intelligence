@@ -10,7 +10,7 @@ export interface AffiliateLinkInfo {
   label: string;
 }
 
-const DEFAULT_AMAZON_TAG = "supplyusa0b-20";
+const DEFAULT_AMAZON_TAG = "example-07";
 
 export function isValidAmazonAsin(asin?: string | null): boolean {
   if (!asin) return false;

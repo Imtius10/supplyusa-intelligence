@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @source "../**/*.{ts,tsx}";
 
 :root {
@@ -14,6 +15,100 @@
 
   --background: var(--bg);
   --foreground: var(--text);
+}
+
+html.dark {
+  --bg: #141210;
+  --bg-alt: #1D1A16;
+  --surface: #221E19;
+  --border: #332D24;
+  --heading: #F5EFE4;
+  --text: #D4CBBC;
+  --muted: #9A9080;
+  --gold: #C8A96E;
+  --sale: #D47A6A;
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Warm Obsidian Dark Mode overrides for editorial surfaces & typography */
+html.dark [class*="bg-[#FDFBF6]"],
+html.dark [class*="bg-[#FFFDF8]"] {
+  background-color: #141210 !important;
+}
+html.dark [class*="bg-[#FFFFFF]"],
+html.dark [class*="bg-white"] {
+  background-color: #1F1B17 !important;
+}
+html.dark [class*="bg-[#FAF5E9]"],
+html.dark [class*="bg-[#F7F2E8]"],
+html.dark [class*="bg-[#FAF6EE]"],
+html.dark [class*="bg-[#F2EBDC]"],
+html.dark [class*="bg-[#EAE2CE]"] {
+  background-color: #27221C !important;
+}
+html.dark [class*="bg-[#26231E]"] {
+  background-color: #2E2922 !important;
+}
+html.dark [class*="bg-[#3B362E]"] {
+  background-color: #3B352C !important;
+}
+html.dark [class*="hover:bg-[#FAF5E9]"]:hover,
+html.dark [class*="hover:bg-[#FAF6EE]"]:hover,
+html.dark [class*="hover:bg-[#F7F2E8]"]:hover,
+html.dark [class*="hover:bg-[#F2EBDC]"]:hover,
+html.dark [class*="hover:bg-[#F0E8D5]"]:hover,
+html.dark [class*="hover:bg-[#ECE5D6]"]:hover,
+html.dark [class*="hover:bg-[#FFFFFF]"]:hover {
+  background-color: #302A23 !important;
+}
+html.dark [class*="text-[#26231E]"],
+html.dark [class*="text-[#2B2823]"] {
+  color: #F5EFE4 !important;
+}
+html.dark [class*="text-[#5E5849]"],
+html.dark [class*="text-[#7A7466]"],
+html.dark [class*="text-[#78716c]"] {
+  color: #D4CBBC !important;
+}
+html.dark [class*="text-[#8A6D3B]"] {
+  color: #D8B97E !important;
+}
+html.dark [class*="text-[#2e7d32]"] {
+  color: #6EE7B7 !important;
+}
+html.dark [class*="text-[#b45309]"] {
+  color: #FCD34D !important;
+}
+html.dark [class*="hover:text-[#26231E]"]:hover,
+html.dark [class*="hover:text-[#2B2823]"]:hover {
+  color: #F5EFE4 !important;
+}
+html.dark [class*="hover:text-[#6F5630]"]:hover,
+html.dark [class*="hover:text-[#8A6D3B]"]:hover {
+  color: #E5C378 !important;
+}
+html.dark [class*="border-[#ECE5D6]"],
+html.dark [class*="border-[#D8CEBA]"],
+html.dark [class*="border-[#DDD3C0]"],
+html.dark [class*="border-[#EAE2CE]"] {
+  border-color: #363027 !important;
+}
+html.dark [class*="from-[#FFFFFF]"],
+html.dark [class*="from-[#FAF5E9]"],
+html.dark [class*="from-[#FAF8F5]"],
+html.dark [class*="from-[#FDFBF6]"] {
+  --tw-gradient-from: #221E19 !important;
+}
+html.dark [class*="to-[#FAF6EE]"],
+html.dark [class*="to-[#F4EEDB]"],
+html.dark [class*="to-[#F5F0E6]"],
+html.dark [class*="to-[#FFFFFF]"] {
+  --tw-gradient-to: #1D1A16 !important;
 }
 
 body {

@@ -6,7 +6,6 @@ export interface CartItem {
   id: string; // ASIN or product name
   product: Product;
   quantity: number;
-  price: number;
   variant?: string;
 }
 
@@ -21,18 +20,16 @@ interface CartStore {
   updateQuantity: (id: string, delta: number) => void;
   clearCart: () => void;
   totalItems: () => number;
-  subtotal: () => number;
+  subtotal: () => number | undefined;
 }
 
-// Derive a reasonable price estimate from specs or default
-function getProductPrice(p: Product): number {
-  if (p.specs?.["Price"]) {
-    const parsed = parseFloat(p.specs["Price"].replace(/[^0-9.]/g, ""));
-    if (!isNaN(parsed) && parsed > 0) return parsed;
-  }
-  // Default elegant luxury price based on category
-  const hash = p.name.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  return 49 + (hash % 120);
+function getProductPrice(p: Product): number | undefined {
+  const sourcePrice = p.specs?.["Price"] || p.specs?.["price"];
+  if (!sourcePrice) return undefined;
+  const match = sourcePrice.trim().match(/^\$?\s*(\d[\d,]*(?:\.\d{1,2})?)$/);
+  if (!match) return undefined;
+  const parsed = Number(match[1].replace(/,/g, ""));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -63,8 +60,7 @@ export const useCartStore = create<CartStore>()(
                 id,
                 product,
                 quantity: 1,
-                price: getProductPrice(product),
-                variant: variant || "Standard",
+                ...(variant ? { variant } : {}),
               },
             ],
             isOpen: true,
@@ -92,10 +88,14 @@ export const useCartStore = create<CartStore>()(
         return get().items.reduce((sum, item) => sum + item.quantity, 0);
       },
       subtotal: () => {
-        return get().items.reduce(
-          (sum, item) => sum + item.price * item.quantity,
-          0
-        );
+        const items = get().items;
+        let total = 0;
+        for (const item of items) {
+          const price = getProductPrice(item.product);
+          if (price === undefined) return undefined;
+          total += price * item.quantity;
+        }
+        return total;
       },
     }),
     {

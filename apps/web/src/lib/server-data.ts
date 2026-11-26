@@ -65,6 +65,72 @@ export function normalizeCategoryName(cat?: string | null, name = "", articleTit
   return cat;
 }
 
+function productRecordScore(product: Product): number {
+  const content = [
+    product.summary,
+    ...(product.description ?? []),
+    ...(product.highlights ?? []),
+    ...(product.features ?? []),
+    ...Object.entries(product.specs ?? {}).flat(),
+    ...(product.pros ?? []),
+    ...(product.cons ?? []),
+    product.bestFor,
+    product.drawback,
+    product.buyingAdvice,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  const contentTokens = new Set(content.match(/[a-z0-9]+/g) ?? []);
+  const nameTokens = product.name
+    .toLowerCase()
+    .match(/[a-z0-9]+/g)
+    ?.filter((token) => !["a", "an", "and", "for", "of", "the", "with", "to", "in", "by"].includes(token)) ?? [];
+  const identityScore = nameTokens.reduce(
+    (score, token) => score + (contentTokens.has(token) ? (/\d/.test(token) ? 4 : 1) : 0),
+    0,
+  );
+  const variantScore = {
+    "product-card": 3,
+    "shopping-card": 2,
+    summary: 1,
+    legacy: 0,
+  }[product.variant] ?? 0;
+  const detailScore =
+    (product.summary ? 2 : 0) +
+    Math.min(product.highlights?.length ?? 0, 4) * 2 +
+    Math.min(product.features?.length ?? 0, 4) * 2 +
+    Object.keys(product.specs ?? {}).length +
+    Math.min(product.pros?.length ?? 0, 3) +
+    Math.min(product.cons?.length ?? 0, 3);
+
+  return identityScore * 100 + variantScore * 10 + detailScore;
+}
+
+export function deduplicateProducts(products: Product[]): Product[] {
+  const selected = new Map<string, Product>();
+  const keyByAlias = new Map<string, string>();
+  let nextRecordKey = 0;
+
+  for (const product of products) {
+    const aliases = [
+      ...(product.asin ? [`asin:${product.asin.toUpperCase()}`] : []),
+      ...(product.name ? [`name:${product.name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()}`] : []),
+    ];
+    const key = aliases.map((alias) => keyByAlias.get(alias)).find(Boolean)
+      ?? aliases[0]
+      ?? `record:${nextRecordKey++}`;
+    const current = selected.get(key);
+
+    if (!current || productRecordScore(product) > productRecordScore(current)) {
+      selected.set(key, product);
+    }
+    for (const alias of aliases) keyByAlias.set(alias, key);
+  }
+
+  return [...selected.values()];
+}
+
 export function getAllProducts(): Product[] {
   if (cachedProducts) return cachedProducts;
 
@@ -106,7 +172,7 @@ export function getAllProducts(): Product[] {
       }
     }
 
-    cachedProducts = parsedProducts;
+    cachedProducts = deduplicateProducts(parsedProducts);
     return cachedProducts;
   } catch (err) {
     console.error("Failed to read products.jsonl:", err);

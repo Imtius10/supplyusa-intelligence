@@ -18,7 +18,7 @@ export const HERO_PRODUCTS: Record<string, HighlightedProduct> = {
     id: "core",
     category: "Elena · Editorial Advisor",
     title: "Grounded Laboratory Benchmark Studio",
-    badge: "1,532 tested products across 258 buying guides",
+    badge: "Product advice grounded in SupplyUSA guides",
   },
 };
 

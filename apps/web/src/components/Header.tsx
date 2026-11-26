@@ -14,9 +14,12 @@ import {
   Home,
   Utensils,
   HeartPulse,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { useCartStore } from "../store/useCartStore";
+import { SupplyUsaLogo } from "./ui/SupplyUsaLogo";
 
 interface HeaderProps {
   comparedCount: number;
@@ -35,6 +38,20 @@ export function Header({
   const [departmentsOpen, setDepartmentsOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  React.useEffect(() => {
+    setIsDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  const toggleTheme = () => {
+    const nextDark = !isDark;
+    document.documentElement.classList.toggle("dark", nextDark);
+    try {
+      localStorage.setItem("supplyusa-theme", nextDark ? "dark" : "light");
+    } catch {}
+    setIsDark(nextDark);
+  };
 
   const { scrollY } = useScroll();
   const totalCartItems = useCartStore((state) => state.totalItems());
@@ -76,16 +93,8 @@ export function Header({
         <div className="flex h-18 sm:h-20 items-center justify-between flex-nowrap w-full gap-4">
           {/* Left Group: Brand Logo & Editorial Browse Links */}
           <div className="flex items-center gap-6 xl:gap-8 shrink-0 flex-nowrap">
-            <Link href="/" className="flex items-baseline gap-1 shrink-0 whitespace-nowrap group">
-              <span className="text-2xl sm:text-3xl font-light tracking-tight text-[#26231E] font-serif-heading">
-                Supply
-              </span>
-              <span className="text-2xl sm:text-3xl font-normal italic text-[#A68A56] font-serif-heading">
-                USA
-              </span>
-              <span className="ml-2 self-center rounded-full bg-[#FAF5E9] px-2.5 py-0.5 text-[9px] font-sans font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#ECE5D6]">
-                Boutique
-              </span>
+            <Link href="/" className="flex items-center shrink-0 whitespace-nowrap group">
+              <SupplyUsaLogo size="md" />
             </Link>
 
             {/* Desktop Navigation Links: Clean Editorial Menu */}
@@ -124,7 +133,7 @@ export function Header({
                 href="#bestsellers"
                 className="hover:text-[#A68A56] transition-colors py-1 whitespace-nowrap shrink-0"
               >
-                Best Sellers
+                Featured Products
               </a>
               <a
                 href="#recommender"
@@ -209,6 +218,21 @@ export function Header({
               )}
             </button>
 
+            {/* Dark / Light Mode Toggler */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-[#FFFFFF] hover:bg-[#FAF5E9] text-[#26231E] border border-[#ECE5D6] hover:border-[#A68A56]/60 transition-colors shrink-0 shadow-2xs"
+            >
+              {isDark ? (
+                <Sun className="h-3.5 w-3.5 text-[#C8A96E]" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-[#A68A56]" />
+              )}
+            </button>
+
 
 
             {/* Mobile Menu Hamburger */}
@@ -231,7 +255,7 @@ export function Header({
               onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-xs font-semibold tracking-[0.16em] uppercase text-[#26231E] hover:bg-[#FAF5E9]"
             >
-              Best Sellers
+              Featured Products
             </a>
             <a
               href="#recommender"

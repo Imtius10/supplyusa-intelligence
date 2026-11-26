@@ -1,10 +1,16 @@
 import { create } from "zustand";
-import type { Product } from "@/lib/types";
+import type {
+  AmazonSearchReference,
+  Product,
+  ShoppingGuideReference,
+} from "@/lib/types";
 
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   products?: Product[];
+  guides?: ShoppingGuideReference[];
+  amazonSearch?: AmazonSearchReference;
   suggestedReplies?: string[];
 }
 
@@ -12,6 +18,7 @@ interface AiChatStore {
   isOpen: boolean;
   messages: ChatMessage[];
   loading: boolean;
+  error: string | null;
   openChat: (initialQuery?: string) => void;
   closeChat: () => void;
   toggleChat: () => void;
@@ -19,20 +26,14 @@ interface AiChatStore {
   clearMessages: () => void;
 }
 
-const INITIAL_MESSAGE: ChatMessage = {
-  role: "assistant",
-  content:
-    "Hello and welcome to SupplyUSA. I'm Elena, your personal shopping advisor. I have direct access to our testing lab's evaluations across 1,532 curated products and editorial guides. What can I help you find or compare today?",
-  suggestedReplies: [],
-};
-
 export const useAiChatStore = create<AiChatStore>((set, get) => ({
   isOpen: false,
-  messages: [INITIAL_MESSAGE],
+  messages: [],
   loading: false,
+  error: null,
 
   openChat: (initialQuery?: string) => {
-    set({ isOpen: true });
+    set({ isOpen: true, error: null });
     if (initialQuery && initialQuery.trim()) {
       get().sendMessage(initialQuery.trim());
     }
@@ -51,6 +52,7 @@ export const useAiChatStore = create<AiChatStore>((set, get) => ({
       messages: [...currentMessages, userMsg],
       loading: true,
       isOpen: true,
+      error: null,
     });
 
     try {
@@ -63,11 +65,16 @@ export const useAiChatStore = create<AiChatStore>((set, get) => ({
       });
 
       const data = await res.json();
+      if (!res.ok || typeof data.reply !== "string" || !data.reply.trim()) {
+        throw new Error(data.error || "Shopping advisor request failed");
+      }
 
       const aiMsg: ChatMessage = {
         role: "assistant",
-        content: data.reply || "Here are our verified top picks based on testing data:",
+        content: data.reply,
         products: data.products || [],
+        guides: data.guides || [],
+        amazonSearch: data.amazonSearch,
         suggestedReplies: data.suggestedReplies || [],
       };
 
@@ -77,19 +84,9 @@ export const useAiChatStore = create<AiChatStore>((set, get) => ({
       });
     } catch (err) {
       console.error("AI Advisor error:", err);
-      set({
-        messages: [
-          ...get().messages,
-          {
-            role: "assistant",
-            content:
-              "I encountered a temporary connection issue. Please try submitting your question again.",
-          },
-        ],
-        loading: false,
-      });
+      set({ loading: false, error: "AI could not answer this request. Please try again." });
     }
   },
 
-  clearMessages: () => set({ messages: [INITIAL_MESSAGE] }),
+  clearMessages: () => set({ messages: [], error: null }),
 }));

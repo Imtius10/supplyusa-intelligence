@@ -83,13 +83,13 @@ export function BestSellersCarousel({
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF] px-3.5 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#DDD3C0] mb-2.5 shadow-2xs">
               <HallmarkIcon className="h-3 w-3 text-[#A68A56]" />
-              <span>Tested Favorites</span>
+              <span>Featured Products</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#26231E] font-serif-heading">
-              Best Sellers Collection
+              Product Highlights
             </h2>
             <p className="text-xs sm:text-sm text-[#5E5849] mt-1.5 max-w-lg leading-relaxed font-light">
-              Consistently highest rated by independent consumers and lab tests across all categories.
+              Browse catalog items with available product details and editorial context.
             </p>
           </div>
 

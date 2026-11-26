@@ -110,6 +110,7 @@ export function HomeClient({
           <Hero
             onSearchAi={handleOpenAi}
             onOpenQuiz={() => setIsQuizModalOpen(true)}
+            productCount={products.length}
           />
 
           {/* 4. Best Sellers Embla Carousel - Curated Diverse Categories */}
@@ -130,9 +131,7 @@ export function HomeClient({
 
           {/* 7. AI Recommender Card Section */}
           <AiRecommenderCard
-            products={products}
             onOpenAiChat={handleOpenAi}
-            onCompareProduct={handleToggleCompare}
           />
 
           {/* 8. Full Product Catalog with In-Page Department Selector */}
@@ -151,13 +150,13 @@ export function HomeClient({
                   <div>
                     <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF5E9] px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#ECE5D6] mb-3">
                       <HallmarkIcon className="h-3 w-3 text-[#A68A56]" />
-                      <span>Verified Laboratory Catalog</span>
+                      <span>SupplyUSA Product Catalog</span>
                     </div>
                     <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#26231E] font-serif-heading">
                       Trending & Top-Rated Products
                     </h2>
                     <p className="text-xs sm:text-sm text-[#5E5849] mt-2 max-w-xl leading-[1.6]">
-                      Curated selections tested for endurance, build quality, and value. Cards are compact by default and smoothly lengthen on hover to reveal specs and quick actions.
+                      Browse product records with available specifications, pros, cons, and buying advice. Cards expand on hover to reveal more detail.
                     </p>
                   </div>
 
@@ -186,7 +185,7 @@ export function HomeClient({
                 {/* Cards Grid: 6 Balanced Cards by default with View All toggle */}
                 {filteredProducts.length > 0 ? (
                   <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 grid-auto-rows-fr">
                       {(showAllProducts ? filteredProducts : filteredProducts.slice(0, 6)).map((product) => {
                         const key = product.asin || product.name;
                         const isCompared = comparedProducts.some(
@@ -288,7 +287,6 @@ export function HomeClient({
         <AiShoppingQuizModal
           isOpen={isQuizModalOpen}
           onClose={() => setIsQuizModalOpen(false)}
-          products={products}
         />
 
         {/* 14. Single Unified AI Shopping Advisor (Trigger & Console) */}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import type { ProductFinish } from "./HeroScene";
 import type { HighlightedProduct } from "./HeroProductComposition";
@@ -21,30 +21,53 @@ function HeroSceneSkeleton() {
   );
 }
 
+function subscribeClient(): () => void {
+  return () => {};
+}
+
+function getClientSnapshot(): boolean {
+  return true;
+}
+
+function getFallbackSnapshot(): boolean {
+  if (typeof window === "undefined") return true;
+  if (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    window.innerWidth < 640
+  ) {
+    return true;
+  }
+  try {
+    const canvas = document.createElement("canvas");
+    return !(
+      canvas.getContext("webgl") ||
+      canvas.getContext("experimental-webgl")
+    );
+  } catch {
+    return true;
+  }
+}
+
+function subscribeFallback(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  window.addEventListener("resize", onStoreChange);
+  reducedMotion.addEventListener("change", onStoreChange);
+  return () => {
+    window.removeEventListener("resize", onStoreChange);
+    reducedMotion.removeEventListener("change", onStoreChange);
+  };
+}
+
 export function Hero3DViewer() {
-  const [useFallback, setUseFallback] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribeClient, getClientSnapshot, () => false);
+  const useFallback = useSyncExternalStore(
+    subscribeFallback,
+    getFallbackSnapshot,
+    () => true
+  );
   const [activeFinish, setActiveFinish] = useState<ProductFinish>("champagne");
   const [hoveredProduct, setHoveredProduct] = useState<HighlightedProduct | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const isMobile = window.innerWidth < 640;
-
-    try {
-      const canvas = document.createElement("canvas");
-      const gl =
-        canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-      if (!gl || prefersReducedMotion || isMobile) {
-        setUseFallback(true);
-      }
-    } catch {
-      setUseFallback(true);
-    }
-  }, []);
 
   if (!mounted) return <HeroSceneSkeleton />;
 
@@ -62,10 +85,10 @@ export function Hero3DViewer() {
           </div>
 
           <h3 className="text-lg font-serif-heading font-normal text-[#26231E]">
-            Verified Laboratory Benchmarks
+            Editorial Product Discovery
           </h3>
           <p className="text-xs text-[#5E5849] leading-relaxed mt-2 max-w-xs">
-            1,274 independently reviewed products across 258 buying guides with measured pros, cons, and lab specifications.
+            Product recommendations grounded in SupplyUSA buying guides, documented specifications, and available pros and cons.
           </p>
         </div>
       </div>
@@ -88,8 +111,8 @@ export function Hero3DViewer() {
         />
 
         {/* Floating Benchmark Badge (Top-Right) */}
-        <div className="absolute top-3 right-3 pointer-events-none rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8A6D3B] border border-[#ECE5D6] shadow-[0_2px_8px_rgba(38,35,30,0.04)]">
-          ✦ Elena · Benchmark Studio
+        <div className="absolute top-3 right-3 pointer-events-none rounded-full bg-white/95 dark:bg-[#1F1B17]/95 backdrop-blur-md px-3.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8A6D3B] border border-[#ECE5D6] shadow-[0_2px_8px_rgba(38,35,30,0.04)]">
+          Elena · Benchmark Studio
         </div>
 
         {/* Interactive Hover HUD / Product Focus Display (Floating Bottom Center) */}
@@ -113,16 +136,15 @@ export function Hero3DViewer() {
               </div>
             </div>
           ) : (
-            <div className="rounded-full bg-white/90 backdrop-blur-md px-4 py-1.5 text-[#5E5849] border border-[#ECE5D6] shadow-[0_2px_8px_rgba(38,35,30,0.04)] text-center text-[10px] font-medium flex items-center justify-center gap-2">
-              <span className="text-[#A68A56]">✦</span>
-              <span>Hover the centerpiece to inspect verified benchmarks</span>
+            <div className="rounded-full bg-white/90 dark:bg-[#1F1B17]/90 backdrop-blur-md px-4 py-1.5 text-[#5E5849] border border-[#ECE5D6] shadow-[0_2px_8px_rgba(38,35,30,0.04)] text-center text-[10px] font-medium flex items-center justify-center gap-2">
+              <span>Hover the centerpiece to explore product discovery</span>
             </div>
           )}
         </div>
       </div>
 
       {/* Interactive Material Finish Swatches */}
-      <div className="mt-2.5 flex items-center gap-2 bg-white/95 backdrop-blur-md p-1.5 rounded-full border border-[#ECE5D6] shadow-2xs">
+      <div className="mt-2.5 flex items-center gap-2 bg-white/95 dark:bg-[#1F1B17]/95 backdrop-blur-md p-1.5 rounded-full border border-[#ECE5D6] shadow-2xs">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-[#9A9282] pl-2.5 pr-1">
           Finish:
         </span>

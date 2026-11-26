@@ -139,7 +139,7 @@ export function CategoriesShowcase({ onSelectCategory }: CategoriesShowcaseProps
 
             <Reveal delay={0.2}>
               <p className="text-xs sm:text-sm text-[#5E5849] mt-2.5 max-w-2xl leading-[1.7] font-light">
-                Discover 1,538 independently tested products cataloged into 12 specialized consumer domains. Click any department below to instantly filter recommendations and side-by-side specifications.
+                Explore the product catalog by department. Click a collection to filter recommendations and compare the documented specifications.
               </p>
             </Reveal>
           </div>
@@ -161,12 +161,12 @@ export function CategoriesShowcase({ onSelectCategory }: CategoriesShowcaseProps
         </div>
 
         {/* 6 Cards by Default in 3-Column Balanced Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 grid-auto-rows-fr">
           {displayedDepartments.map((dept, idx) => (
-            <Reveal key={dept.name} delay={idx * 0.03}>
+            <Reveal key={dept.name} delay={idx * 0.03} className="h-full">
               <div
                 onClick={() => handleCategoryClick(dept.name)}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-[#D8CEBA] bg-white p-6 shadow-[0_4px_16px_rgba(38,35,30,0.06)] hover:shadow-[0_20px_40px_-15px_rgba(38,35,30,0.14),0_0_0_1.5px_rgba(166,138,86,0.6)] hover:border-[#A68A56] hover:-translate-y-1.5 transition-all duration-500 ease-out cursor-pointer ring-1 ring-[#ECE5D6]/80"
+                className="group relative h-full flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-[#D8CEBA] bg-white p-6 shadow-[0_4px_16px_rgba(38,35,30,0.06)] hover:shadow-[0_20px_40px_-15px_rgba(38,35,30,0.14),0_0_0_1.5px_rgba(166,138,86,0.6)] hover:border-[#A68A56] hover:-translate-y-1.5 transition-all duration-500 ease-out cursor-pointer ring-1 ring-[#ECE5D6]/80"
               >
                 <div>
                   {/* Department Image Stage */}
@@ -195,7 +195,7 @@ export function CategoriesShowcase({ onSelectCategory }: CategoriesShowcaseProps
 
                   {/* Title and Editorial Summary */}
                   <div className="mt-5">
-                    <h3 className="text-xl font-normal font-serif-heading text-[#26231E] group-hover:text-[#8A6D3B] transition-colors leading-snug">
+                    <h3 className="text-xl font-normal font-serif-heading text-[#26231E] group-hover:text-[#8A6D3B] transition-colors leading-snug line-clamp-2 min-h-[2.75em]">
                       {dept.name}
                     </h3>
                     <p className="mt-2 text-xs text-[#5E5849] leading-[1.65] font-light line-clamp-2">

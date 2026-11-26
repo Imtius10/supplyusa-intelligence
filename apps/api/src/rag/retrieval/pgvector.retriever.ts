@@ -1,11 +1,69 @@
+import fs from "node:fs";
+import path from "node:path";
 import { getDbPool } from "../../config/db.js";
 import { OllamaEmbeddingsProvider } from "../embeddings/ollama.embeddings.js";
 import { resolveProductAffiliate } from "../../ai/utils/affiliate.utils.js";
+import type { ScrapeArticle, ScrapeProduct } from "../../scraper/scraper.types.js";
 
 export interface RetrievedKnowledge {
-  products: any[];
+  products: (ScrapeProduct & { category?: string | null })[];
   editorialSnippets: string[];
+  guides: { title: string; url: string; description?: string }[];
   detectedBudget?: number;
+}
+
+let cachedSourceProducts: ScrapeProduct[] | null = null;
+
+function getSourceProducts(): ScrapeProduct[] {
+  if (cachedSourceProducts) return cachedSourceProducts;
+
+  const filePath = path.resolve(process.cwd(), "data/products.jsonl");
+  if (!fs.existsSync(filePath)) {
+    console.warn(`Product source file not found at ${filePath}`);
+    cachedSourceProducts = [];
+    return cachedSourceProducts;
+  }
+
+  try {
+    cachedSourceProducts = fs
+      .readFileSync(filePath, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .flatMap((line) => {
+        const product = JSON.parse(line) as ScrapeProduct;
+        return product && typeof product.name === "string" ? [product] : [];
+      });
+    return cachedSourceProducts;
+  } catch (error) {
+    console.error("Failed to load canonical product source records:", error);
+    cachedSourceProducts = [];
+    return cachedSourceProducts;
+  }
+}
+
+function findSourceProduct(
+  candidate: ScrapeProduct,
+  sourceProducts: ScrapeProduct[]
+): ScrapeProduct | undefined {
+  const asin = candidate.asin?.trim().toLowerCase();
+  if (asin) {
+    const sameAsin = sourceProducts.find(
+      (product) => product.asin?.trim().toLowerCase() === asin
+    );
+    if (sameAsin) return sameAsin;
+  }
+
+  const normalizedName = (candidate.name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  return normalizedName
+    ? sourceProducts.find(
+        (product) =>
+          product.name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() ===
+          normalizedName
+      )
+    : undefined;
 }
 
 export class PgVectorRetriever {
@@ -18,15 +76,21 @@ export class PgVectorRetriever {
   async search(query: string, maxResults = 2): Promise<RetrievedKnowledge> {
     const pool = getDbPool();
 
-    // 1. Detect budget constraint if present (e.g. under 500, $500, 500$, in 500$)
-    let detectedBudget: number | undefined;
-    const budgetMatch =
-      query.match(/(?:under|below|less than|max|in|\$)\s*(\d{2,5})/i) ||
-      query.match(/(\d{2,5})\s*(?:\$|dollars?)/i);
-    if (budgetMatch && budgetMatch[1]) {
-      const val = parseInt(budgetMatch[1], 10);
-      if (!isNaN(val) && val > 0) detectedBudget = val;
-    }
+    const maxBudget = query.match(
+      /\b(?:under|below|less than|at most|max(?:imum)?|up to)\s*\$?\s*(\d{2,5})\b/i
+    );
+    const budgetRange = query.match(
+      /\b(?:between|from)\s*\$?\s*\d{2,5}\s*(?:and|to|-)\s*\$?\s*(\d{2,5})\b/i
+    );
+    const hasBudgetFloor =
+      /\b(?:at least|over|above|more than|starting at)\s*\$?\s*\d{2,5}\b/i.test(query);
+    const targetBudget = query.match(
+      /\b(?:budget(?:\s+is)?|around|about|spend|make it|set (?:it|the budget) to)\s*\$?\s*(\d{2,5})\b/i
+    );
+    const plainAmount = hasBudgetFloor ? undefined : query.match(/\$\s*(\d{2,5})\b/);
+    const detectedBudget =
+      Number(maxBudget?.[1] ?? budgetRange?.[1] ?? targetBudget?.[1] ?? plainAmount?.[1]) ||
+      undefined;
 
     // 2. Generate embedding for query
     let queryVector: number[] = [];
@@ -36,11 +100,13 @@ export class PgVectorRetriever {
       console.warn("Failed to generate embedding vector:", err);
     }
 
-    const products: any[] = [];
+    const products: RetrievedKnowledge["products"] = [];
     const editorialSnippets: string[] = [];
+    const guides: RetrievedKnowledge["guides"] = [];
+    const sourceProducts = getSourceProducts();
 
     if (queryVector.length !== 768) {
-      return { products, editorialSnippets, detectedBudget };
+      return { products, editorialSnippets, guides, detectedBudget };
     }
 
     const vectorStr = `[${queryVector.join(",")}]`;
@@ -65,8 +131,16 @@ export class PgVectorRetriever {
       const prodRes = await pool.query(productQuerySql, [vectorStr, query]);
 
       for (const row of prodRes.rows) {
-        const prod = row.metadata;
-        if (!prod || !prod.name) continue;
+        const candidate = row.metadata as ScrapeProduct | undefined;
+        if (!candidate?.name) continue;
+        const sourceProduct = sourceProducts.length
+          ? findSourceProduct(candidate, sourceProducts)
+          : candidate;
+        if (!sourceProduct) continue;
+        const prod = {
+          ...sourceProduct,
+          category: sourceProduct.category || row.category || null,
+        };
 
         // Strict relevance gate
         const sim = parseFloat(row.vector_sim || "0");
@@ -98,18 +172,27 @@ export class PgVectorRetriever {
         FROM documents
         WHERE doc_type = 'article'
         ORDER BY embedding <=> $1::vector ASC
-        LIMIT 1;
+        LIMIT 3;
       `;
 
       const artRes = await pool.query(articleQuerySql, [vectorStr]);
-      if (artRes.rows.length > 0) {
-        const row = artRes.rows[0];
-        const art = row.metadata;
-        if (art.description) {
+      for (const row of artRes.rows) {
+        const similarity = Number(row.vector_sim || 0);
+        if (similarity < 0.35) continue;
+        const art = row.metadata as ScrapeArticle | undefined;
+        if (art?.title && art.url) {
+          guides.push({
+            title: art.title,
+            url: art.url,
+            ...(art.description ? { description: art.description } : {}),
+          });
+        }
+        if (art?.description) {
           editorialSnippets.push(`Editorial Context: "${art.title}" — ${art.description}`);
         }
-        if (art.faqs && art.faqs.length > 0) {
-          editorialSnippets.push(`Lab FAQ: Q: ${art.faqs[0].question} | A: ${art.faqs[0].answer}`);
+        const firstFaq = art?.faqs?.[0];
+        if (firstFaq) {
+          editorialSnippets.push(`Lab FAQ: Q: ${firstFaq.question} | A: ${firstFaq.answer}`);
         }
       }
     } catch (err) {
@@ -119,6 +202,7 @@ export class PgVectorRetriever {
     return {
       products,
       editorialSnippets,
+      guides,
       detectedBudget,
     };
   }

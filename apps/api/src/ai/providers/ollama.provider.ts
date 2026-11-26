@@ -47,6 +47,8 @@ export class OllamaChatProvider extends SimpleChatModel {
       model: this.model,
       messages: formatted,
       stream: false,
+      // qwen3* models default to reasoning mode; disable it for fast, chat-like replies.
+      ...(this.model.startsWith("qwen3") ? { think: false } : {}),
       options: {
         temperature: this.temperature,
         top_p: 0.85,

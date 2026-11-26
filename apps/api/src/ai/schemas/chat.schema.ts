@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ScrapeProduct } from "../../scraper/scraper.types.js";
 
 export const ChatMessageSchema = z.object({
   role: z.enum(["user", "assistant", "system"]),
@@ -14,7 +15,9 @@ export type ChatRequest = z.infer<typeof ChatRequestSchema>;
 
 export interface ChatResponse {
   reply: string;
-  products: any[];
+  products: (ScrapeProduct & { category?: string | null })[];
+  guides?: { title: string; url: string; description?: string }[];
+  amazonSearch?: { query: string; url: string };
   suggestedReplies: string[];
   model: string;
   grounded: boolean;

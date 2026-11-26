@@ -2,11 +2,10 @@
 
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight } from "lucide-react";
+import { X, Trash2, Plus, Minus, ShoppingBag, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import { useCartStore } from "../store/useCartStore";
-
-const FREE_SHIPPING_THRESHOLD = 75;
+import { resolveProductAffiliate } from "../lib/affiliate";
 
 export function CartDrawer() {
   const {
@@ -19,8 +18,6 @@ export function CartDrawer() {
   } = useCartStore();
 
   const total = subtotal();
-  const progress = Math.min(100, (total / FREE_SHIPPING_THRESHOLD) * 100);
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - total);
 
   return (
     <AnimatePresence>
@@ -49,7 +46,7 @@ export function CartDrawer() {
                 <div className="flex items-center gap-2">
                   <ShoppingBag className="h-4 w-4 text-[#A68A56]" />
                   <h3 className="font-serif-heading text-2xl font-light text-[#26231E]">
-                    Your Cart
+                    Your Product List
                   </h3>
                   <span className="text-xs text-[#9A9282]">
                     ({items.length} {items.length === 1 ? "item" : "items"})
@@ -64,33 +61,6 @@ export function CartDrawer() {
                 </button>
               </div>
 
-              {/* Free Shipping Progress Bar */}
-              <div className="mt-4 pt-3 border-t border-[#ECE5D6]/60">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="text-[#5E5849]">
-                    {remaining === 0 ? (
-                      <strong className="text-[#2e7d32]">
-                        ✓ Qualified for Free White-Glove Shipping
-                      </strong>
-                    ) : (
-                      <>
-                        Add <strong className="text-[#26231E]">${remaining.toFixed(2)}</strong> more for free shipping
-                      </>
-                    )}
-                  </span>
-                  <span className="text-[#8A6D3B] font-semibold text-[10px]">
-                    ${FREE_SHIPPING_THRESHOLD} Goal
-                  </span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-[#F7F2E8] overflow-hidden border border-[#ECE5D6]/60">
-                  <motion.div
-                    className="h-full bg-[#A68A56] rounded-full"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                  />
-                </div>
-              </div>
             </div>
 
             {/* Cart Items List */}
@@ -102,7 +72,7 @@ export function CartDrawer() {
                     Your cart is empty
                   </p>
                   <p className="text-xs mt-1 max-w-[200px]">
-                    Browse our tested collections to find verified lab picks.
+                    Add products from the catalog to keep them in one place.
                   </p>
                   <button
                     type="button"
@@ -113,7 +83,11 @@ export function CartDrawer() {
                   </button>
                 </div>
               ) : (
-                items.map((item) => (
+                items.map((item) => {
+                  const listedPrice =
+                    item.product.specs?.["Price"] || item.product.specs?.["price"];
+                  const affiliateInfo = resolveProductAffiliate(item.product);
+                  return (
                   <div
                     key={item.id}
                     className="pt-4 first:pt-0 flex items-start justify-between gap-4"
@@ -139,8 +113,16 @@ export function CartDrawer() {
                         {item.product.name}
                       </h4>
                       <p className="text-[11px] text-[#9A9282] mt-0.5">
-                        {item.variant || "Standard"} · ${item.price} each
+                        {listedPrice || "Price not listed"}
                       </p>
+                      <a
+                        href={affiliateInfo.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[#8A6D3B] hover:text-[#26231E]"
+                      >
+                        View at {affiliateInfo.retailerName} <ExternalLink className="h-3 w-3" />
+                      </a>
 
                       {/* Quantity Stepper */}
                       <div className="flex items-center gap-3 mt-3">
@@ -175,42 +157,23 @@ export function CartDrawer() {
                       </div>
                     </div>
 
-                    <div className="text-right">
-                      <span className="font-sans font-medium text-sm text-[#26231E]">
-                        ${(item.price * item.quantity).toFixed(2)}
-                      </span>
-                    </div>
                   </div>
-                ))
+                  );
+                })
               )}
             </div>
 
-            {/* Footer / Checkout */}
+            {/* Purchase through the linked retailer */}
             {items.length > 0 && (
               <div className="p-6 border-t border-[#ECE5D6] bg-[#FAF5E9]/60">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs uppercase tracking-wider text-[#5E5849]">
-                    Subtotal
-                  </span>
-                  <span className="font-serif-heading text-2xl font-light text-[#26231E]">
-                    ${total.toFixed(2)}
-                  </span>
-                </div>
-
-                <p className="text-[10px] text-[#9A9282] mb-4">
-                  Taxes and complimentary carbon-neutral shipping calculated at final step.
+                <p className="text-[10px] text-[#9A9282]">
+                  This is a saved product list, not a checkout. Listed prices and availability may change; use each retailer link to confirm current details.
                 </p>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    alert("Proceeding to secure checkout!");
-                  }}
-                  className="btn-primary w-full py-3.5 rounded-lg text-xs tracking-widest uppercase font-semibold flex items-center justify-center gap-2"
-                >
-                  <span>Proceed to Checkout</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                {total !== undefined && (
+                  <p className="mt-2 text-[10px] text-[#9A9282]">
+                    Sum of listed prices: ${total.toFixed(2)}
+                  </p>
+                )}
               </div>
             )}
           </motion.div>

@@ -6,7 +6,6 @@ import {
   X,
   ExternalLink,
   CheckCircle2,
-  XCircle,
   Plus,
   Check,
   ShoppingBag,
@@ -27,7 +26,6 @@ export function ProductQuickViewModal({
   onClose,
   onAskAi,
 }: ProductQuickViewModalProps) {
-  const [selectedVariant, setSelectedVariant] = useState("Standard");
   const [added, setAdded] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
 
@@ -36,12 +34,10 @@ export function ProductQuickViewModal({
   const affiliateInfo = resolveProductAffiliate(product);
 
   const handleAddToCart = () => {
-    addItem(product, selectedVariant);
+    addItem(product);
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
   };
-
-  const variants = ["Standard Edition", "Premium Matte", "Studio Finish"];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
@@ -83,7 +79,7 @@ export function ProductQuickViewModal({
           {/* Details & Buy Actions */}
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF5E9] px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8A6D3B] border border-[#ECE5D6] mb-3">
-              ✦ {product.category || "Tested Choice"}
+              ✦ {product.category || "Product record"}
             </span>
 
             <h2 className="text-2xl sm:text-3xl font-light font-serif-heading text-[#26231E] leading-tight">
@@ -91,37 +87,14 @@ export function ProductQuickViewModal({
             </h2>
 
             <p className="mt-3 text-xs sm:text-sm text-[#5E5849] leading-relaxed font-light">
-              {product.summary || product.description?.[0] || "Tested and verified for durability and peak performance."}
+              {product.summary || product.description?.[0] || "No summary is available in this product record."}
             </p>
-
-            {/* Variant Selector */}
-            <div className="mt-5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#26231E]">
-                Select Finish / Variant:
-              </span>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {variants.map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setSelectedVariant(v)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-medium border transition-colors ${
-                      selectedVariant === v
-                        ? "bg-[#26231E] text-white border-[#26231E]"
-                        : "bg-white text-[#5E5849] border-[#ECE5D6] hover:bg-[#FAF5E9]"
-                    }`}
-                  >
-                    {v}
-                  </button>
-                ))}
-              </div>
-            </div>
 
             {/* Pros Highlights */}
             {product.pros.length > 0 && (
               <div className="mt-5 pt-4 border-t border-[#ECE5D6]">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#26231E] flex items-center gap-1.5 mb-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#2e7d32]" /> Tested Advantages
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#2e7d32]" /> Available Advantages
                 </span>
                 <ul className="text-xs text-[#5E5849] space-y-1 pl-4 list-disc marker:text-[#8A6D3B]">
                   {product.pros.slice(0, 2).map((p, i) => (

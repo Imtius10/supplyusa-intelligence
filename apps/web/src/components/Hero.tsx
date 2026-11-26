@@ -1,16 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, ShieldCheck, Cpu, Layers, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { Hero3DViewer } from "./three/Hero3DViewer";
 import { Reveal } from "./motion/Reveal";
 
 interface HeroProps {
   onSearchAi: (query: string) => void;
   onOpenQuiz: () => void;
+  productCount: number;
 }
 
-export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
+export function Hero({ onSearchAi, onOpenQuiz, productCount }: HeroProps) {
   const [query, setQuery] = useState("");
 
   const popularPrompts = [
@@ -29,10 +30,17 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
     <section className="relative overflow-hidden py-16 sm:py-24 bg-[#FDFBF6]">
       {/* Luxury Ambient Glow Background */}
       <div
-        className="pointer-events-none absolute inset-0 -z-10 opacity-70"
+        className="pointer-events-none absolute inset-0 -z-10 opacity-70 dark:hidden"
         style={{
           background:
             "radial-gradient(ellipse 70% 50% at 30% 30%, rgba(247, 242, 232, 0.9) 0%, rgba(253, 251, 246, 0) 80%)",
+        }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 -z-10 hidden dark:block opacity-60"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 50% at 30% 30%, rgba(166, 138, 86, 0.14) 0%, rgba(20, 18, 16, 0) 80%)",
         }}
       />
 
@@ -59,9 +67,8 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
 
             <Reveal delay={0.2}>
               <p className="mt-6 max-w-xl text-base sm:text-lg text-[#5E5849] leading-[1.75] font-light">
-                Grounded in <strong className="font-medium text-[#26231E]">258 verified editorial guides</strong> and{" "}
-                <strong className="font-medium text-[#26231E]">1,532 tested products</strong>. Ask Elena in plain English,
-                compare specifications side-by-side, and choose with zero advertising noise or unsubstantiated claims.
+                Explore SupplyUSA product records and editorial guides. Ask Elena in plain English,
+                compare documented specifications side-by-side, and choose with the evidence in view.
               </p>
             </Reveal>
 
@@ -111,6 +118,13 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
                       <span>{item.label}</span>
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={onOpenQuiz}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-medium text-[#8A6D3B] border border-[#D8CEBA] hover:bg-[#FAF5E9] transition-colors"
+                  >
+                    Try the shopping quiz
+                  </button>
                 </div>
               </div>
             </Reveal>
@@ -134,37 +148,37 @@ export function Hero({ onSearchAi, onOpenQuiz }: HeroProps) {
               <span className="mt-1 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#8A6D3B]">
                 Editorial Guides
               </span>
-              <span className="text-[11px] text-[#9A9282]">Independently reviewed</span>
+              <span className="text-[11px] text-[#9A9282]">Buying advice & comparisons</span>
             </div>
 
             <div className="flex flex-col items-center justify-center p-3 text-center">
               <span className="text-3xl sm:text-4xl font-light font-serif-heading text-[#26231E]">
-                1,105
+                {productCount.toLocaleString()}
               </span>
               <span className="mt-1 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#8A6D3B]">
-                Tested Products
+                Product Records
               </span>
-              <span className="text-[11px] text-[#9A9282]">Verified specifications</span>
+              <span className="text-[11px] text-[#9A9282]">Catalogued from SupplyUSA</span>
             </div>
 
             <div className="flex flex-col items-center justify-center p-3 text-center">
               <span className="text-3xl sm:text-4xl font-light font-serif-heading text-[#26231E]">
-                100%
+                Side-by-side
               </span>
               <span className="mt-1 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#8A6D3B]">
-                Grounded Claims
+                Comparisons
               </span>
-              <span className="text-[11px] text-[#9A9282]">Zero marketing bias or fake claims</span>
+              <span className="text-[11px] text-[#9A9282]">Compare documented trade-offs</span>
             </div>
 
             <div className="flex flex-col items-center justify-center p-3 text-center">
               <span className="text-3xl sm:text-4xl font-light font-serif-heading text-[#26231E]">
-                0
+                AI
               </span>
               <span className="mt-1 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#8A6D3B]">
-                Paid Placements
+                Shopping Advisor
               </span>
-              <span className="text-[11px] text-[#9A9282]">Pure reader editorial</span>
+              <span className="text-[11px] text-[#9A9282]">Answers grounded in retrieved sources</span>
             </div>
           </div>
         </div>
