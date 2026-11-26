@@ -287,100 +287,24 @@ function getMissingUseCaseHint(userText: string, latestUserQuery: string): strin
 
   const combined = userText.toLowerCase();
 
-  if (/\b(purifier|humidifier|dehumidifier)\b/i.test(combined)) {
-    if (
-      !/\b(bedroom|living room|large room|small room|basement|allerg\w*|pets?|smoke|dust|odor|sleep|quiet|nursery|office|mold|damp)\b/i.test(
-        combined
-      )
-    ) {
-      return "Ask one brief, natural question about what space or main concern it is for (for example: bedroom/sleep, a large living room, or allergies and pets). Do not recommend a product in this turn.";
-    }
+  // If the shopper already gave clear use-case, style, technical, or preference qualifiers, no need to stall
+  const hasSpecificUseCaseOrQualifiers =
+    /\b(study(?:ing)?|school|office|work|gaming|coding|editing|allerg\w*|pets?|bedroom|living room|basement|garage|commut\w*|travel|workout|gym|running|hiking|trail|sear\w*|bak\w*|induction|espresso|drip|single[- ]serve|orthopedic|washable|toddler|infant|preschool|\d+\s*(?:years?|yr|yo)|dry|oily|sensitive|acne|anti-aging|compact|lightweight|quiet|wireless|noise[- ]cancel\w*|4k|waterproof|winter|summer|casual|formal)\b/i.test(
+      combined
+    );
+
+  if (hasSpecificUseCaseOrQualifiers) {
     return null;
   }
 
-  if (/\b(headphones|earbuds|headset)\b/i.test(combined)) {
-    if (
-      !/\b(commut\w*|travel|flight|gym|workout|run|running|office|work|calls?|meeting|studio|gaming|noise cancel\w*|anc|sleep)\b/i.test(
-        combined
-      )
-    ) {
-      return "Ask one brief, natural question about how they will mainly use them (for example: commuting/travel with noise cancellation, workouts, or calls and focused work). Do not recommend a product in this turn.";
-    }
-    return null;
-  }
-
-  if (/\b(smartphones?|iphones?|android phones?|phones?|pixels?|galaxy)\b/i.test(combined)) {
-    if (
-      !/\b(camera|photo|video|gaming|ios|android|compact|small|work|battery)\b/i.test(
-        combined
-      )
-    ) {
-      return "Ask one brief, natural question about what matters most to them (for example: camera quality, battery life, or preferring iOS vs Android). Do not recommend a product in this turn.";
-    }
-    return null;
-  }
-
-  if (/\b(skillet|pan|cookware|dutch oven|knife|knives|blender)\b/i.test(combined)) {
-    if (
-      !/\b(sear|steak|bak\w*|oven|induction|gas|electric|camp\w*|everyday|bread|soup|smoothie|prep|meat)\b/i.test(
-        combined
-      )
-    ) {
-      return "Ask one brief, natural question about what kind of cooking or stovetop they will mainly use it for. Do not recommend a product in this turn.";
-    }
-    return null;
-  }
-
-  if (/\b(heater|fan|vacuum|chair)\b/i.test(combined)) {
-    if (
-      !/\b(garage|bedroom|living room|basement|office|desk|pets?|carpet|hardwood|ergonomic|back|small space|work)\b/i.test(
-        combined
-      )
-    ) {
-      return "Ask one brief, natural question about the space or main need they have in mind (for example: garage vs indoor room, pet hair vs hardwood, or all-day desk work vs compact space). Do not recommend a product in this turn.";
-    }
-    return null;
-  }
-
-  if (/\b(shoes?|sneakers?|boots?|sandals?|footwear|bags?|backpacks?|totes?|handbags?|purses?|crossbody|watches?|apparel|clothing|jacket|coat)\b/i.test(combined)) {
-    if (
-      !/\b(women'?s?|men'?s?|female|male|unisex|teen\w*|kids?|older|senior|running|casual|formal|work|office|travel|gym|hiking|trail|daily|everyday)\b/i.test(
-        combined
-      )
-    ) {
-      return "Ask one brief, natural question about who it's for (for example: men's, women's, teen, or older adult) and the style or occasion (casual, work, travel, or sports). Do not recommend a product in this turn.";
-    }
-    return null;
-  }
-
-  if (/\b(toys?|playsets?|board games?|puzzles?|lego)\b/i.test(combined)) {
-    if (
-      !/\b(toddler|baby|infant|preschool|teen\w*|\d+\s*(?:years?|yr|yo)|building|stem|outdoor|sensory|art|craft|board game|educational)\b/i.test(
-        combined
-      )
-    ) {
-      return "Ask one brief, natural question about their age group (for example: toddler, kids 6–10, or teenager) and what kind of play they enjoy (building/STEM, outdoor, or creative). Do not recommend a product in this turn.";
-    }
-    return null;
-  }
-
-  if (/\b(skincare|serums?|moisturizers?|cleansers?|sunscreens?|lotions?)\b/i.test(combined)) {
-    if (
-      !/\b(dry|oily|sensitive|acne|aging|anti-aging|hydrat\w*|brighten\w*|daily|combination|mature)\b/i.test(
-        combined
-      )
-    ) {
-      return "Ask one brief, natural question about their skin type or main goal (for example: dry, oily, sensitive, anti-aging, or everyday hydration). Do not recommend a product in this turn.";
-    }
-    return null;
-  }
-
+  // Broad shopping request without a clear sub-category/use-case:
+  // let the LLM ask ONE natural, product-specific question covering sub-category, who it's for, or intended use.
   if (
-    /\b(need|want|looking for)\b/i.test(latestUserQuery) &&
-    latestUserQuery.trim().split(/\s+/).length <= 7 &&
-    !/\bfor\s+(?!me\b|us\b|my\b|a\b|the\b)[a-z]{3,}/i.test(latestUserQuery)
+    isShoppingRequest(combined) ||
+    (/\b(need|want|looking for|buy|shop|recommend|find)\b/i.test(latestUserQuery) &&
+      latestUserQuery.trim().split(/\s+/).length <= 8)
   ) {
-    return "Ask one brief, natural question about who it's for (or their age/style preference if relevant) and how they plan to use it so you can recommend the best match. Do not recommend a product in this turn.";
+    return "The shopper has not specified their exact sub-category, who it's for, or how they'll use this product. Ask ONE brief, natural, category-specific question (with 2-3 realistic options for that exact product type, such as sub-type, audience/age/gender if relevant, or main use case). Do NOT recommend or name any products in this turn.";
   }
 
   return null;
