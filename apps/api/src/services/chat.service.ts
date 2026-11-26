@@ -120,6 +120,7 @@ function filterRelevantProducts(
     { query: /\b(humidifiers?)\b/i, productName: /\b(humidifiers?)\b/i },
     { query: /\b(pet supplies?)\b/i, category: /^Pet Supplies$/i },
     { query: /\b(skillets?|cast iron|frying pans?|cookware)\b/i, productName: /\b(skillets?|pans?|cookware|dutch ovens?)\b/i },
+    { query: /\b(bags?|backpacks?|totes?|handbags?|purses?|crossbody|luggage|suitcases?|duffels?)\b/i, productName: /\b(bags?|backpacks?|totes?|handbags?|purses?|crossbody|luggage|suitcases?|duffels?|briefcases?)\b/i },
   ];
   const requestedCategory = categoryFilters.find((filter) => filter.query.test(query));
   const broadCategory =
@@ -309,8 +310,8 @@ function getMissingUseCaseHint(userText: string, latestUserQuery: string): strin
 
   if (
     /\b(need|want|looking for)\b/i.test(latestUserQuery) &&
-    latestUserQuery.trim().split(/\s+/).length <= 6 &&
-    !/\bfor\s+(?!me\b|us\b)[a-z]{3,}/i.test(latestUserQuery)
+    latestUserQuery.trim().split(/\s+/).length <= 7 &&
+    !/\bfor\s+(?!me\b|us\b|my\b|a\b|the\b)[a-z]{3,}/i.test(latestUserQuery)
   ) {
     return "Ask one brief, natural question about how or where they plan to use it so you can recommend the best match. Do not recommend a product in this turn.";
   }
@@ -1188,9 +1189,12 @@ ${resolvedSearchQuery}`;
       reply = reply.charAt(0).toUpperCase() + reply.slice(1);
     }
 
-    const baseProducts = needsUseCaseClarification
-      ? []
-      : context.products
+    const isPureClarifyingQuestion =
+      reply.trim().endsWith("?") && !/\*\*[^*]+\*\*/.test(reply);
+    const baseProducts =
+      needsUseCaseClarification || isPureClarifyingQuestion
+        ? []
+        : context.products
           .filter((product) => isProductMentioned(product, reply))
           .map((product) => {
             if (product.specs?.Price) return product;
@@ -1250,6 +1254,7 @@ ${resolvedSearchQuery}`;
     }
     const noProductMatch =
       !needsUseCaseClarification &&
+      !isPureClarifyingQuestion &&
       isShoppingRequest(resolvedSearchQuery) &&
       !isSocialMessage(userQuery) &&
       products.length === 0;

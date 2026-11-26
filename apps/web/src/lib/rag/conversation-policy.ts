@@ -208,8 +208,8 @@ export function getMissingUseCaseHint(
 
   if (
     /\b(need|want|looking for)\b/i.test(latestUserQuery) &&
-    latestUserQuery.trim().split(/\s+/).length <= 6 &&
-    !/\bfor\s+(?!me\b|us\b)[a-z]{3,}/i.test(latestUserQuery)
+    latestUserQuery.trim().split(/\s+/).length <= 7 &&
+    !/\bfor\s+(?!me\b|us\b|my\b|a\b|the\b)[a-z]{3,}/i.test(latestUserQuery)
   ) {
     return "Ask one brief, natural question about how or where they plan to use it so you can recommend the best match. Do not recommend a product in this turn.";
   }

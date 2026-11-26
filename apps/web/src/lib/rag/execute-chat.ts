@@ -315,9 +315,12 @@ ${articleContext}`;
     reply = reply.charAt(0).toUpperCase() + reply.slice(1);
   }
 
-  const recommendedProducts = needsUseCaseClarification
-    ? []
-    : context.products
+  const isPureClarifyingQuestion =
+    reply.trim().endsWith("?") && !/\*\*[^*]+\*\*/.test(reply);
+  const recommendedProducts =
+    needsUseCaseClarification || isPureClarifyingQuestion
+      ? []
+      : context.products
         .filter((product) => isProductMentioned(product, reply))
         .map((product) => {
           if (product.specs?.Price) return product;
@@ -334,6 +337,7 @@ ${articleContext}`;
         });
   const noProductMatch =
     !needsUseCaseClarification &&
+    !isPureClarifyingQuestion &&
     isShoppingRequest(retrievalQuery) &&
     !isSocialMessage(userQuery) &&
     recommendedProducts.length === 0;
@@ -599,6 +603,7 @@ function filterRelevantProducts(
     { query: /\b(humidifiers?)\b/i, productName: /\b(humidifiers?)\b/i },
     { query: /\b(pet supplies?)\b/i, category: /^Pet Supplies$/i },
     { query: /\b(skillets?|cast iron|frying pans?|cookware)\b/i, productName: /\b(skillets?|pans?|cookware|dutch ovens?)\b/i },
+    { query: /\b(bags?|backpacks?|totes?|handbags?|purses?|crossbody|luggage|suitcases?|duffels?)\b/i, productName: /\b(bags?|backpacks?|totes?|handbags?|purses?|crossbody|luggage|suitcases?|duffels?|briefcases?)\b/i },
   ];
   const requestedCategory = categoryFilters.find((filter) => filter.query.test(query));
   const broadCategory =
