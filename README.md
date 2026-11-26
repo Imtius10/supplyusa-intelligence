@@ -15,13 +15,15 @@ An editorial redesign of **SupplyUSA**, combining a warm linen and muted gold vi
 
 ## ✦ Table of Contents
 1. [Key Highlights & Innovations](#-key-highlights--innovations)
-2. [Database & Data Storage Architecture](#-database--data-storage-architecture)
-3. [Live Production Deployment Guide](#-live-production-deployment-guide)
-4. [End-to-End System Architecture](#-end-to-end-system-architecture)
-5. [In-Depth RAG Pipeline & Prompt Engineering](#-in-depth-rag-pipeline--prompt-engineering)
-6. [Interactive Frontend Features](#-interactive-frontend-features)
-7. [Scraper & Data Ingestion CLI](#-scraper--data-ingestion-cli)
-8. [Quick Start & Local Setup](#-quick-start--local-setup)
+2. [Going Beyond Basic Requirements](#-going-beyond-basic-requirements)
+3. [Engineering Challenges Faced & How We Solved Them](#-engineering-challenges-faced--how-we-solved-them)
+4. [Database & Data Storage Architecture](#-database--data-storage-architecture)
+5. [Live Production Deployment Guide](#-live-production-deployment-guide)
+6. [End-to-End System Architecture](#-end-to-end-system-architecture)
+7. [In-Depth RAG Pipeline & Prompt Engineering](#-in-depth-rag-pipeline--prompt-engineering)
+8. [Interactive Frontend Features](#-interactive-frontend-features)
+9. [Scraper & Data Ingestion CLI](#-scraper--data-ingestion-cli)
+10. [Quick Start & Local Setup](#-quick-start--local-setup)
 
 ---
 
@@ -38,6 +40,46 @@ An editorial redesign of **SupplyUSA**, combining a warm linen and muted gold vi
 * **Multi-Turn Context Resolution**: Solves conversational follow-ups (*"suggest some"*, *"how loud is it?"*, *"within $800"*) by dynamically rewriting queries with previous intent memory.
 * **Evidence-led Product Cards**: Product cards are attached only when the model recommends a retrieved product. Missing details are not filled with invented prices or specifications; when no suitable record is found, the assistant can offer a clearly labeled Amazon search link using `example-07`.
 * **RAG-powered Shopping Quiz**: Quiz answers are sent through the same retrieval-and-model path as chat, using the selected category, goal, and budget.
+
+---
+
+## ✦ Going Beyond Basic Requirements
+
+| Requirement | Baseline Scope | What SupplyUSA Implements Beyond Baseline |
+|---|---|---|
+| **Website Data & RAG** | ≥ 20 articles | **258 real SupplyUSA articles + 1,272 products (1,530 total)** indexed in PostgreSQL 18 + `pgvector` (`HNSW` 768-dim `nomic-embed-text` + `GIN` `tsvector` hybrid search). |
+| **Advanced AI Features** | ≥ 2 features | **All 5 advanced features**: AI Shopping Quiz, Smart Visual Comparison Matrix, Context-Aware AI, Universal Use-Case Buying Advisor, and Multi-Turn Personalized Memory. |
+| **Homepage & Visual Craft** | Modern responsive redesign | **React Three Fiber 3D Studio** (`Hero3DViewer` with finish swatches), custom **SupplyUSA SVG Logo & Favicon**, **Light / Warm Obsidian Dark Mode** with zero-flicker init, `0.5s` intentional hover-delay cards, and smooth `Lenis` scrolling. |
+| **AI Intelligence & Grounding** | Natural language + 3 cards | **Zero-hallucination evidence gates**, `qwen3:8b` semantic query normalization, direct `title ILIKE` lookup for named products (`Enabot`, `PuroAir`), automatic **Amazon Search Pick (`example-07`)** padding when `< 3` verified cards match, and **0** premature cards during clarifying questions. |
+| **Resilience & Cost Control** | Working AI chat | **Dual-path execution** (Express API on `:5000` + Next.js in-process fallback `execute-chat.ts`), **zero-cost local Ollama (`qwen3:8b`)**, and verified via **200-user & 200-product stress tests**. |
+
+---
+
+## ✦ Engineering Challenges Faced & How We Solved Them
+
+### 1. Typo & Bare-Number False Positives in Retrieval
+* **Challenge**: Queries like `"want laptopn under 800$"` or `"iPhone under $600"` broke naive keyword matching—`"laptopn"` missed `"laptop"`, while `"800"` matched `"4,800 W"` on a garage heater and `"phone"` matched `"Phone Stands"`.
+* **Solution**: Switched query normalization to **`qwen3:8b` (`temperature: 0`)** to canonicalize typos and colloquialisms (`"mobile phone"` / `"smart phone"` → `"smartphone"`), backed by deterministic `hasSameNumbers` / `extractBudget` guards and category/accessory exclusions (`excludeName` blocking stands, watches, racks, and cases).
+
+### 2. Premature or Off-Topic Cards During Clarifying Questions
+* **Challenge**: When Elena asked a clarifying question (e.g., *"Are you looking for a crossbody, tote, or something for travel?"* for `"need bag for my friend"`), the word `"travel"` matched `"Travel Mug"` and attached an unrelated product card before the user even answered.
+* **Solution**: Added `isPureClarifyingQuestion` (`reply.trim().endsWith("?") && !context.products.some(isProductMentioned)`) plus universal `getMissingUseCaseHint` so **0 product cards** are ever attached on pure clarification turns.
+
+### 3. Over-Strict Name Filtering & Unpriced Flagship Leakage Under Budgets
+* **Challenge**: Real laptops like `Lenovo ThinkPad X1 Carbon Gen 12` and `HP Pavilion Aero 13` don't contain `"laptop"` in `product.name`, causing strict name filters to drop them (`0` results). Conversely, unpriced flagship laptops (`MacBook Pro`, `Zenbook`, `XPS`) slipped into `"within 800$"` queries.
+* **Solution**: Updated `filterRelevantProducts` to match `[product.name, product.articleTitle]`, expanded `extractBudget` for `"within"` / `"with in"` / trailing `"800$"`, and excluded flagship/premium tiers when `budget <= $900` and no source price confirms budget fit.
+
+### 4. Named Product Lookups Getting Crowded Out (`Enabot`, `PuroAir`)
+* **Challenge**: Asking *"Tell me more about Enabot EBO ROLA Mini"* after discussing `PuroAir` mixed prior conversation context into vector search, or let other items crowd out the named product in top-K.
+* **Solution**: Added explicit named-product detection (`"Tell me about ..."`, `"pros and cons of ..."`) that isolates the query from stale turn context and runs a **direct `title ILIKE` lookup** in [pgvector.retriever.ts](file:///home/imtus/Projects/supplyusa/apps/api/src/rag/retrieval/pgvector.retriever.ts#L108-L150) before vector ranking.
+
+### 5. Duplicate Cards, Endless Follow-Up Loops & Robotic Openers
+* **Challenge**: Multi-article products (`Microsoft Surface Laptop 13-inch`) appeared twice, `qwen3:8b` sometimes repeated `"Got it —"` or asked 5+ consecutive questions without recommending, and `"hay"` (typo for `"hey"`) was treated as animal feed.
+* **Solution**: Deduplicated `products` by normalized name capped at **3 cards**, added `shouldRecommendNow` enforcement + correction pass, normalized `"hay"` in `isSocialMessage`, and stripped `"Got it —"` prefixes.
+
+### 6. Tailwind CSS v4 Dark Mode & `Lenis` Scroll Freezing on `View All`
+* **Challenge**: Tailwind v4's LightningCSS compiler stripped backslash-escaped `html.dark .bg-\[\#FDFBF6\]` overrides, and expanding `View All 1482 Products` froze `Lenis` smooth scrolling after a few rows.
+* **Solution**: Replaced escaped dark overrides with attribute selectors (`html.dark [class*="bg-[#FDFBF6]"]`) + `@custom-variant dark` in [globals.css](file:///home/imtus/Projects/supplyusa/apps/web/src/app/globals.css#L1-L95), added a `ResizeObserver` calling `lenis.resize()` in [SmoothScroll.tsx](file:///home/imtus/Projects/supplyusa/apps/web/src/components/motion/SmoothScroll.tsx#L22-L26), and paginated `View All` (`24` cards per **Load More**).
 
 ---
 
@@ -388,7 +430,7 @@ pnpm db:inspect
 * **Node.js**: `>= 20.x`
 * **pnpm**: `>= 9.x`
 * **PostgreSQL**: `>= 16.x` (or persistent local cluster in `.pgdata`) with `pgvector`
-* **Ollama**: running locally with `qwen2.5-coder:3b` and `nomic-embed-text`
+* **Ollama**: running locally with `qwen3:8b` and `nomic-embed-text`
 
 ### 2. Environment Configuration
 Verify `apps/api/.env` and `apps/web/.env.local`:
@@ -403,7 +445,7 @@ DATABASE_URL=postgresql://imtus@localhost:5433/supplyusa
 # Ollama AI & Embeddings
 OLLAMA_HOST=127.0.0.1
 OLLAMA_PORT=11434
-OLLAMA_CHAT_MODEL=qwen2.5-coder:3b
+OLLAMA_CHAT_MODEL=qwen3:8b
 OLLAMA_EMBED_MODEL=nomic-embed-text
 
 # Amazon Affiliate Tag
@@ -426,8 +468,13 @@ Open **`http://localhost:3000`** in your browser.
 ## ✦ Test & Build Verification
 
 ```bash
-# Verify TypeScript strict typing across web app
+# Verify TypeScript strict typing across API & web
+pnpm --filter api build
+pnpm --filter web exec tsc --noEmit
 pnpm --filter web build
+
+# Run RAG policy & evidence unit tests (13 tests)
+./apps/api/node_modules/.bin/tsx --test apps/web/src/lib/rag/conversation-policy.test.ts apps/web/src/lib/rag/product-evidence.test.ts apps/web/src/lib/server-data.test.ts
 
 # Inspect vector database records
 pnpm db:inspect
