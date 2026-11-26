@@ -87,22 +87,29 @@ export async function executeRagChat(
   const previousAssistantMessage = messages
     .slice(0, lastUserIndex)
     .findLast((message) => message.role === "assistant")?.content;
-  const builtRetrievalQuery = buildRetrievalQuery(messages);
-  const preferenceReplacementQuery = buildPreferenceReplacementQuery(
-    builtRetrievalQuery,
-    userQuery,
-    previousAssistantMessage
+  const explicitNamedProductQuery = userQuery.match(
+    /^(?:tell me (?:all details |more )?about|pros and cons of|details (?:of|about|for))\s+(.+)/i
   );
+  const builtRetrievalQuery = explicitNamedProductQuery ? userQuery : buildRetrievalQuery(messages);
+  const preferenceReplacementQuery = explicitNamedProductQuery
+    ? undefined
+    : buildPreferenceReplacementQuery(
+        builtRetrievalQuery,
+        userQuery,
+        previousAssistantMessage
+      );
   const normalizer = new OllamaLangChainChat({ model: CHAT_MODEL, temperature: 0 });
   const model = new OllamaLangChainChat({ model: CHAT_MODEL, temperature: 0.15 });
-  const retrievalQuery = await normalizeRetrievalQuery(
-    normalizer,
-    preferenceReplacementQuery ?? builtRetrievalQuery,
-    preferenceReplacementQuery
-      ? "The previous assistant asked the shopper to change a preference. Treat the latest user response as the replacement preference."
-      : previousAssistantMessage,
-    userQuery
-  );
+  const retrievalQuery = explicitNamedProductQuery
+    ? userQuery
+    : await normalizeRetrievalQuery(
+        normalizer,
+        preferenceReplacementQuery ?? builtRetrievalQuery,
+        preferenceReplacementQuery
+          ? "The previous assistant asked the shopper to change a preference. Treat the latest user response as the replacement preference."
+          : previousAssistantMessage,
+        userQuery
+      );
   const clarificationMessages = [
     ...messages,
     { role: "user", content: retrievalQuery },
@@ -170,6 +177,7 @@ export async function executeRagChat(
   );
   const useCaseClarificationHint =
     !needsLaptopPurpose &&
+    !explicitNamedProductQuery &&
     !alreadyAskedFollowUp &&
     context.products.length > 0
       ? getMissingUseCaseHint(userConversation, userQuery)

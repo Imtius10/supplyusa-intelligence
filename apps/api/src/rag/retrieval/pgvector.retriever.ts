@@ -105,6 +105,54 @@ export class PgVectorRetriever {
     const guides: RetrievedKnowledge["guides"] = [];
     const sourceProducts = getSourceProducts();
 
+    // Direct title lookup when user names a specific product (e.g. "Enabot EBO ROLA Mini", "PuroAir HEPA 14")
+    const namedPhraseMatch = query.match(
+      /(?:tell me (?:all details |more )?about|pros and cons of|details (?:of|about|for))\s+(.+)/i
+    );
+    const directSearchText = (namedPhraseMatch?.[1] || query)
+      .replace(/[–—|()]/g, " ")
+      .replace(/[^a-zA-Z0-9\s.-]/g, " ")
+      .trim();
+    const directTokens = directSearchText
+      .split(/\s+/)
+      .filter((t) => t.length >= 3 && !/^(the|and|for|with|about|more|all|pros|cons|tell|details)$/i.test(t));
+
+    if (namedPhraseMatch && directTokens.length > 0) {
+      try {
+        const anchorTerm = directTokens[0];
+        const secondTerm = directTokens[1] || anchorTerm;
+        const directSql = `
+          SELECT id, title, category, metadata
+          FROM documents
+          WHERE doc_type = 'product'
+            AND title ILIKE '%' || $1 || '%'
+          ORDER BY (title ILIKE '%' || $2 || '%') DESC, length(title) ASC
+          LIMIT 4;
+        `;
+        const directRes = await pool.query(directSql, [anchorTerm, secondTerm]);
+        for (const row of directRes.rows) {
+          const candidate = row.metadata as ScrapeProduct | undefined;
+          if (!candidate?.name) continue;
+          const sourceProduct = sourceProducts.length
+            ? findSourceProduct(candidate, sourceProducts)
+            : candidate;
+          if (!sourceProduct) continue;
+          const prod = {
+            ...sourceProduct,
+            category:
+              (sourceProduct as ScrapeProduct & { category?: string | null }).category ||
+              row.category ||
+              null,
+          };
+          const aff = resolveProductAffiliate(prod);
+          prod.affiliateUrl = aff.url;
+          products.push(prod);
+        }
+      } catch (err) {
+        console.warn("Direct named product lookup failed:", err);
+      }
+    }
+
     if (queryVector.length !== 768) {
       return { products, editorialSnippets, guides, detectedBudget };
     }

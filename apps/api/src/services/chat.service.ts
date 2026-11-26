@@ -972,20 +972,29 @@ export class ChatService {
     const previousAssistantMessage = [...messages.slice(0, lastUserIndex)]
       .reverse()
       .find((message) => message.role === "assistant")?.content;
-    const builtSearchQuery = this.resolveSearchQuery(userQuery, searchContext);
-    const preferenceReplacementQuery = buildPreferenceReplacementQuery(
-      builtSearchQuery,
-      userQuery,
-      previousAssistantMessage
+    const explicitNamedProductQuery = userQuery.match(
+      /^(?:tell me (?:all details |more )?about|pros and cons of|details (?:of|about|for))\s+(.+)/i
     );
-    const resolvedSearchQuery = await normalizeRetrievalQuery(
-      this.queryModel,
-      preferenceReplacementQuery ?? builtSearchQuery,
-      preferenceReplacementQuery
-        ? "The previous assistant asked the shopper to change a preference. Treat the latest user response as the replacement preference."
-        : previousAssistantMessage,
-      userQuery
-    );
+    const builtSearchQuery = explicitNamedProductQuery
+      ? userQuery
+      : this.resolveSearchQuery(userQuery, searchContext);
+    const preferenceReplacementQuery = explicitNamedProductQuery
+      ? undefined
+      : buildPreferenceReplacementQuery(
+          builtSearchQuery,
+          userQuery,
+          previousAssistantMessage
+        );
+    const resolvedSearchQuery = explicitNamedProductQuery
+      ? userQuery
+      : await normalizeRetrievalQuery(
+          this.queryModel,
+          preferenceReplacementQuery ?? builtSearchQuery,
+          preferenceReplacementQuery
+            ? "The previous assistant asked the shopper to change a preference. Treat the latest user response as the replacement preference."
+            : previousAssistantMessage,
+          userQuery
+        );
     const clarificationMessages: ChatMessage[] = [
       ...messages,
       { role: "user" as const, content: resolvedSearchQuery },
@@ -1053,6 +1062,7 @@ ${product.bestFor ? `Best for: ${product.bestFor}` : ""}`;
     );
     const useCaseClarificationHint =
       !needsLaptopPurpose &&
+      !explicitNamedProductQuery &&
       !alreadyAskedFollowUp &&
       context.products.length > 0
         ? getMissingUseCaseHint(userConversation, userQuery)
@@ -1071,7 +1081,9 @@ ${product.bestFor ? `Best for: ${product.bestFor}` : ""}`;
 Keep the tone warm, natural, and concise — like a knowledgeable friend texting back, not a support script. Use contractions and plain language; vary your openings; NEVER start with "Got it —", NEVER label items as "Product 1:" or "Product 5:", NEVER write "This product fits the request because...", and never open with "How can I assist you today" or "I'd be happy to help". Do not repeat your introduction or mention unsupported catalog counts. Never invent product facts, and NEVER claim a product is under a dollar amount unless its Price or Price evidence field explicitly confirms it. Treat the latest user message as the active preference when it changes an earlier choice. Do not send external shopping links unless the shopper explicitly asks for Amazon or an external search. ${
       needsLaptopPurpose
         ? "The shopper asked for a laptop but has not stated its intended use. Ask one natural, specific question distinguishing studying/office work from gaming or another use. Do not recommend a product in this turn."
-        : useCaseClarificationHint
+        : explicitNamedProductQuery && context.products.length > 0
+          ? "REQUIRED: The shopper asked directly for details / pros and cons of a specific product. Answer immediately using its exact name, Summary, Specifications, Pros, and Cons from PRODUCT REFERENCE DATA. Do NOT ask a clarifying question or say 'Would you like to know more?'."
+          : useCaseClarificationHint
           ? useCaseClarificationHint
           : context.products.length === 0
             ? "No suitable product record was retrieved. Explicitly say that you could not verify a suitable match from the available records. Do not invent details or ask an unrelated specification question. Ask at most one relevant question that could broaden the search."
