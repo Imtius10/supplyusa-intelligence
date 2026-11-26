@@ -38,6 +38,7 @@ export function HomeClient({
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchFilter, setSearchFilter] = useState("");
   const [showAllProducts, setShowAllProducts] = useState(false);
+  const [visibleProductCount, setVisibleProductCount] = useState(24);
   const [productPage, setProductPage] = useState(0);
   const productScrollRef = React.useRef<HTMLDivElement>(null);
   const [comparedProducts, setComparedProducts] = useState<Product[]>([]);
@@ -251,26 +252,41 @@ export function HomeClient({
                         </div>
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 grid-auto-rows-fr">
-                        {filteredProducts.map((product) => {
-                          const key = product.asin || product.name;
-                          const isCompared = comparedProducts.some(
-                            (p) => (p.asin || p.name) === key
-                          );
+                      <div className="space-y-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 grid-auto-rows-fr">
+                          {filteredProducts.slice(0, visibleProductCount).map((product) => {
+                            const key = product.asin || product.name;
+                            const isCompared = comparedProducts.some(
+                              (p) => (p.asin || p.name) === key
+                            );
 
-                          return (
-                            <ProductCard
-                              key={key}
-                              product={product}
-                              isCompared={isCompared}
-                              onToggleCompare={handleToggleCompare}
-                              onAskAi={(p) =>
-                                handleOpenAi(`Tell me about the pros and cons of ${p.name}`)
+                            return (
+                              <ProductCard
+                                key={key}
+                                product={product}
+                                isCompared={isCompared}
+                                onToggleCompare={handleToggleCompare}
+                                onAskAi={(p) =>
+                                  handleOpenAi(`Tell me about the pros and cons of ${p.name}`)
+                                }
+                                onQuickView={(p) => setQuickViewProduct(p)}
+                              />
+                            );
+                          })}
+                        </div>
+                        {visibleProductCount < filteredProducts.length && (
+                          <div className="flex justify-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setVisibleProductCount((c) => Math.min(c + 24, filteredProducts.length))
                               }
-                              onQuickView={(p) => setQuickViewProduct(p)}
-                            />
-                          );
-                        })}
+                              className="inline-flex items-center gap-2 rounded-full bg-[#FAF5E9] hover:bg-[#F0E8D5] text-[#8A6D3B] px-7 py-3 text-xs font-semibold tracking-[0.14em] uppercase border border-[#DDD3C0] transition-colors cursor-pointer"
+                            >
+                              Load More ({visibleProductCount} of {filteredProducts.length} shown)
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -279,7 +295,14 @@ export function HomeClient({
                       <div className="mt-12 sm:mt-14 flex justify-center">
                         <button
                           type="button"
-                          onClick={() => setShowAllProducts(!showAllProducts)}
+                          onClick={() => {
+                            if (showAllProducts) {
+                              setShowAllProducts(false);
+                              setVisibleProductCount(24);
+                            } else {
+                              setShowAllProducts(true);
+                            }
+                          }}
                           className="group inline-flex items-center gap-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#26231E] text-[#26231E] hover:text-[#FDFBF6] px-8 py-3.5 text-xs font-semibold tracking-[0.16em] uppercase border-2 border-[#DDD3C0] hover:border-[#26231E] shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
                         >
                           <span>
